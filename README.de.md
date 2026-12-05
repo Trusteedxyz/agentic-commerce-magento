@@ -224,84 +224,11 @@ seinem Datum**, damit niemand das Urteil von gestern für das von heute hält.
 
 ## Änderungsprotokoll
 
-### 1.3.3
+### 1.3.20
 
-- Neu: wenn eine Prüfung nicht durchgeführt werden konnte, erklärt das Panel jetzt, was sie freischalten würde (nichts zu tun, Einrichtung nötig, Daten stehen noch aus, oder eine unserer eigenen Prüfungen ist fehlgeschlagen) statt einer unerklärten grauen Liste.
-- Neu: das Panel zeigt jetzt, welcher unserer Server Ihre Anfrage beantwortet hat, ein kurzes, undurchsichtiges Kürzel. Nützlich zum Vergleich mit dem, was der Support sieht; es verrät nie einen Hostnamen oder Dienstnamen.
+- Neu: Unter Shops > Einstellungen > Konfiguration > Trusteed > Agentic Commerce > Store policy pages wählen Sie die Seiten, auf denen Ihr Shop seine Bedingungen, seine Datenschutzerklärung sowie die Informationen zu Rückgabe und Widerruf veröffentlicht. Das Modul teilt Trusteed deren Adressen mit; für jede leer gelassene Seite wird nichts gesendet.
 
-### 1.3.2
-
-- Neu: Unter Einstellungen wählen Sie jetzt aus, welche Werkzeuge Ihr Shop an Agenten ausliefert. Wenn Sie nie eine Liste gespeichert haben, sagt Ihnen das Panel, dass der ausgelieferte Umfang der Grundumfang der Plattform ist und nicht Ihre Wahl.
-- Neu: eine Schaltfläche, um die Prüfung ohne Warten auf den täglichen Durchlauf zu wiederholen, und das Panel merkt sich, was sich seit der vorherigen Prüfung geändert hat.
-- Geändert: unsere eigenen Störungen zählen nicht mehr als Abweichungen Ihres Shops. Das Panel trennt sie, weil Sie daran nichts ändern können.
-
-### 1.3.1
-
-- Behoben: Die Seite zur Agenten-Bereitschaft wurde ohne ihr Stylesheet ausgeliefert, sodass das Panel unformatiert dargestellt wurde.
-- Behoben: Das Panel konnte die Oberfläche in einer Sprache und die Diagnose in einer anderen anzeigen. Die ermittelte Sprache wird jetzt zusammen mit den Texten weitergereicht, statt zweimal getrennt erkannt zu werden.
-- Neu: Jeder Befund enthält einen Link dorthin, wo er behoben wird, und die Zusagen des Händlers (die Lieferzeit und die übrigen) erscheinen mit dem jeweils vorhandenen Beleg.
-- Geändert: Ein Shop ohne bisherige Prüfung wird als „wird geprüft“ angezeigt statt als „wird einmal täglich geprüft“: Das Öffnen des Panels startet die erste Prüfung bereits im Hintergrund.
-
-### 1.3.0
-
-- Neu: Dashboard zur Agenten-Bereitschaft. *Finden mich Agenten?* ist jetzt im Verwaltungsbereich verfügbar. Es vergleicht, was Ihr Shop ankündigt, mit dem, was er tatsächlich antwortet, in **16 Prüfungen**, und zeigt alle sechzehn, nicht nur die fehlgeschlagenen. Eine Prüfung, die nicht laufen konnte, nennt den **Grund** (Shop nicht verbunden, noch keine ausgelieferten Bestellungen, diesmal nichts zu vergleichen), statt eine Lücke zu lassen, die wie ein Defekt wirkt. Siehe «Das Dashboard zur Agenten-Bereitschaft» oben.
-- Behoben: die Diagnose wurde innerhalb der API auf Spanisch verfasst und unverändert angezeigt: Wer den Bereich auf Englisch nutzte, las englische Überschriften über spanischen Befunden. Die Prüfungen liefern jetzt sprachneutrale Codes, und der Text wird beim Ausliefern in Ihrer Sprache erzeugt.
-- Behoben: Prüfung C1 («Sie kündigen Werkzeuge an, die Ihr Shop nicht bereitstellt») wertete den gesamten öffentlichen Katalog als bereitgestellt, wenn keine Werkzeugliste konfiguriert war: gemeldet wurden 46 von 48, tatsächlich liefert der Server 12. Der Fehler fiel zugunsten des Shops aus.
-- Behoben: Prüfung C6 («Sie kündigen etwas als verfügbar an, das abgeschaltet ist») meldete eine Funktion als abgeschaltet, sobald ihr Schalter nicht gesetzt war, auch bei Schaltern, die standardmäßig aktiv sind. Das war ein Fehlalarm in jedem Shop.
-
-### 1.2.1
-
-- Behoben: `bin/magento trusteed:check-webserver` meldete immer `FAIL`, selbst bei einem
-  einwandfrei ausgelieferten Manifest. Der Befehl akzeptierte die Antwort nur, wenn sie einen
-  Schlüssel `mcpVersion` auf oberster Ebene enthielt; das Manifest dieses Moduls hat einen solchen
-  Schlüssel nie geführt (der Versionsschlüssel heißt `schema_version`), die Prüfung konnte also
-  niemals bestehen. Händlern, die der Installationsanleitung folgten, wurde ein falsch
-  konfigurierter Webserver gemeldet, obwohl er es nicht war.
-- Behoben (Dokumentation): die README bewarb zwei Konfigurationsfelder, die es nicht gibt
-  („HITL enforcement mode“, „HITL amount threshold“, R043 hat keinen konfigurierbaren
-  Betragsschwellenwert), verschwieg sieben tatsächlich vorhandene und gab das Zeitfenster für
-  Agenten-Tokens mit 300 statt 330 Sekunden an. Die Tabelle der Admin-Seiten führte sechs Seiten
-  unter erfundenen englischen Namen auf; es sind neun, und das Menü ist auf Spanisch. Der Absatz zu
-  den Trust Receipts verwies auf `receipts.trusteed.xyz`, einen Host, der nicht auflöst, und
-  beschrieb das Einfügen eines JWS in ein Prüfwerkzeug, das nicht existiert. Die Punkte zu x402 und
-  Peer-to-Peer versprachen Funktionen, die dieses Modul nicht umsetzt. Die Handbücher unter `docs/`
-  waren von nirgendwo verlinkt, und ihre Referenzabschnitte beschrieben eine Manifest-Struktur,
-  Webhook-Routen, eine Wiederholungsrichtlinie, einen CLI-Befehl und eine Frontend-Route, die nicht
-  zum Code passten.
-
-- Behoben: das Admin-Panel-Bundle (`view/adminhtml/web/js/admin-spa.js`) wurde unminifiziert ausgeliefert: 869 KB / 25.064 Zeilen statt der 490 KB / 41 Zeilen, die der dokumentierte Build-Befehl tatsächlich erzeugt. Die Herkunft ließ sich nicht verifizieren. Neu aus der Quelle gebaut.
-- Behoben: die Regel R047 (Mindestbeitrag) hatte kein Formularfeld im Admin-Panel; ihre Parameter existierten im Schema, konnten aber nur über die API gesetzt werden. Ebenfalls: Beim Anzeigen eines Händler-Kategorienamens wurden die Anti-Injection-Trennzeichen (`<<<MERCHANT_CONTENT_START>>> … <<<MERCHANT_CONTENT_END>>>`) mit ausgegeben, statt sie für die Darstellung zu entfernen.
-- Behoben (Dokumentation): `USER_GUIDE.md`/`USER_GUIDE_ES.md` beschrieben fünf von sechs Zeilen der Regel-Konfigurationstabelle mit der falschen Regel: Händlern wurde gesagt, `R007` zur Kategorie-Einschränkung zu konfigurieren (R007 blockiert tatsächlich Cross-Merchant-Missbrauchssignale) und `R005` als Betragsobergrenze (R005 blockiert tatsächlich widerrufene Agenten). Gegen die echten Regeldefinitionen korrigiert; `R030`/`R032`/`R035`/`R042` ergänzt, damit der Leitfaden beantwortet, was Händler tatsächlich fragen. Ebenfalls entfernt: die falsche Behauptung, R001/R007 würden "immer lokal ausgewertet" (der Offline-Evaluator löst neun andere Regeln auf, keine davon R001 oder R007) und die falsche Behauptung, R007 steuere die Katalogsichtbarkeit über ein Attribut `trusteed_agentic_visible` (das echte Attribut heißt `is_agentic_visible` und hat nichts mit einer CEL-Regel zu tun).
-
-### 1.2.0
-
-- Sicherheitsfix: der Agent-Token-Verifizierer behandelte `exp`, `iat` und `nonce` als optional. Beide Zeitprüfungen hingen an `> 0`, sodass ein Token, das den Claim schlicht wegließ, Ablauf und Höchstalter vollständig umging: es war für immer gültig. Alle drei Claims sind jetzt verpflichtend (`nonce` 16–64 Zeichen), passend zum kanonischen Token-Schema und zu den übrigen Konnektoren.
-- Sicherheitsfix: das SIGNIERTE Frischefenster des Enforcement-Snapshots (`validUntil`) wurde ignoriert. Ein abgelaufener Snapshot (von der API oder von einem zwischenspeichernden Vermittler ausgeliefert) wurde angewendet, als wäre er aktuell. Magento war der einzige Konnektor, der das nicht prüfte. Ein abgelaufener Snapshot gilt nun als nicht vorhanden, sodass die Rückfallrichtlinie des Händlers greift. `validUntil` reist INNERHALB der signierten Nutzlast und lässt sich daher nicht verlängern; fehlt der Wert oder ist er nicht lesbar, gilt der Snapshot nicht als abgelaufen, bei einem unerwarteten Format zu degradieren würde legitime Bestellungen blockieren.
-- Fix: Vertrauenswerte mit Dezimalstelle wurden als „kein Wert“ angezeigt. Der Health-Tab las den Wert mit `is_int()`, während die Engine auf eine Dezimalstelle rundet, was `json_decode` in einen PHP-`float` umsetzt: `is_int(81.4)` ist falsch, der Wert wurde also still zu `null`. Nur ganze Zahlen überlebten. Am 2026-07-27 über die Produktions-Shops gemessen: 44,7, 52,7, 55,7, 61,5 und 81,4 erschienen sämtlich als „kein Wert“. Der Wert läuft jetzt durch einen einzigen Normalisierer und wird mit seiner Dezimalstelle angezeigt (`81.4`, nicht `81`), genau wie in allen anderen Oberflächen.
-- Fix: Regel R036 (maximaler Positionswert) las ihre Obergrenze aus einem Parameter namens `maxCents`; der kanonische Name lautet `maxCentsPerLine` und ist der einzige, den das strikte Schema des Händlerpanels akzeptiert. Mit dem falschen Schlüssel konnte die Regel nie auslösen.
-- Neu: der Konnektor meldet jetzt, welche Warenkorb-Signale diese Installation projizieren kann (`POST /api/v1/enforcement/capabilities`, HMAC-signiert, einmal pro Version des Fähigkeitssatzes). Ohne das liefert eine Regel, deren Signal nie eintrifft, bei jedem Checkout `NO_SIGNAL`: sie passiert stillschweigend, und der Händler sieht eine Regel in ENFORCE, die nichts blockiert. Mit der Meldung kann das Panel bereits beim Aktivieren warnen. Magento projiziert 31 Signale (mehr als doppelt so viele wie jede andere Plattform) weil es zusätzlich die Agentenhistorie projiziert, die anderswo der Server auflöst.
-
-### 1.1.1
-
-- Fix: Die Seite „My Sales → Ventas“ band einen statischen Platzhalter ein (Dashboard-Block + `ventas.phtml`), der nie die echte TrustReceipt-Liste erreichte. Sie bindet jetzt das echte Admin-SPA im Bereich „Mis Ventas“ ein, genau wie Regeln und Agenten.
-- Admin-SPA-Bundle neu gebaut.
-
-### 1.1.0
-
-- Fix: Die Checkout-Durchsetzung wurde bei organischen Checkouts (ohne Agent) komplett übersprungen. Händlerregeln wie Höchstbetrag, gesperrte Länder und Geschäftszeiten-Beschränkungen liefen nur, wenn eine Agenten-DID vorhanden war. Diese Regeln gelten jetzt bei jedem Checkout, unabhängig davon, ob ein Agent beteiligt ist.
-- Neu: ein Offline-Sicherheitsventil-Evaluator, der dieselben universellen Händlerregeln lokal durchsetzt, wenn die entfernte API zur Regelauswertung nicht erreichbar ist, statt nur auf eine pauschale Erlauben-/Blockieren-Richtlinie zurückzufallen.
-- Sicherheitsfix: Der vom Trusteed-Backend abgerufene Enforcement-Snapshot wird jetzt kryptografisch verifiziert (Ed25519-Signaturprüfung gegen den veröffentlichten JWKS), bevor ihm vertraut wird, statt ohne Verifizierung dekodiert zu werden.
-- Sicherheitsfix: `EnforcementClient` erzeugt keine Platzhalter-Signatur `dev-bypass` mehr, wenn das HMAC-Secret noch nicht konfiguriert ist. Anfragen schlagen jetzt sicher offen fehl (`ALLOW`, entsprechend der bestehenden Haltung „ein unkonfigurierter Connector blockiert nie“), mit einer eigenen Log-Zeile, damit der Betrieb eine Installation mitten in der Einrichtung von einer vollständig unkonfigurierten unterscheiden kann.
-- Behoben: Der Support-Endpunkt „Send diagnostics“ rief den falschen Backend-Pfad auf (`/api/v1/embed/support/report` → `/v1/embed/support/report`).
-
-### 1.0.0 (2026-06-18)
-
-- Erstveröffentlichung
-- MCP-Manifest-Endpunkt
-- Webhook-Outbox mit Wiederholung/Backoff
-- Agenten-Token-Verifizierung (Ed25519)
-- HITL-Freigabeschranke
-- Admin-SPA-Dashboard
+Die vollständige Versionshistorie steht in [CHANGELOG.md](CHANGELOG.md) (auf Englisch).
 
 ## Support
 

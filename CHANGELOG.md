@@ -1,0 +1,237 @@
+# Changelog
+
+All notable changes to the Trusteed Agentic Commerce module for Magento 2 are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
+
+## [1.3.20] - 2026-11-18
+
+### Added
+- In Stores > Settings > Configuration > Trusteed > Agentic Commerce > Store policy pages you can choose the pages where your store publishes its terms, its privacy policy and its returns and withdrawal information. The module tells Trusteed their addresses; for each one you leave empty, nothing is sent.
+
+Limit stated in the release notes: Magento is the integration tested on a real installation; the other three platform integrations were verified only with automated tests.
+
+## [1.3.19] - 2026-11-17
+
+### Changed
+- "My rules" describes the two buyer-intent rules precisely: what each one checks, which purchases it applies to and what each action does.
+- Agent activity shows three more actions in plain words instead of their technical name.
+- `/.well-known/ucp` now answers directly from your own domain with your store's UCP profile (HTTP 200) instead of redirecting to Trusteed, so agents that do not follow redirects can read it too. The profile is cached for 5 minutes and, if Trusteed does not answer, a recent copy is served.
+
+## [1.3.18] - 2026-11-13
+
+### Fixed
+- No English left in the Spanish panel: "Receipt detail" now reads "Detalle del recibo", "Order ID" reads "ID de pedido" and the operators block is translated.
+
+## [1.3.17] - 2026-11-13
+
+### Fixed
+- The receipt detail panel no longer fills the whole screen. Opening an agent order in "My sales" showed the panel across the full width, underneath Magento's side menu, with the start of every line cut off. It now opens as a side panel on top of the page.
+
+## [1.3.16] - 2026-11-13
+
+### Fixed
+- The "Next step" of your score is now a sentence, not a code (the panel showed `milestone.cold_start`); it uses the same wording as the WooCommerce and PrestaShop modules, in your language.
+- The connection window opens in the language of your back office. Before, it followed the browser, so an English admin could get a Spanish window.
+
+## [1.3.15] - 2026-11-13
+
+### Fixed
+- The confidence label and the score now show the same cap. The panel said "70 out of 70" with "New store (cap 65)" underneath, because the label wrote its own fixed number. The label now takes the cap from the score itself, and it is translated in Spanish.
+
+## [1.3.14] - 2026-11-13
+
+### Fixed
+- "Catalog published" can now turn green. The card on "How is my store doing?" read a "last built" mark that nothing ever wrote, so it said "Not generated yet" even with the manifest signed and served. The module now records when the catalog manifest was last built and signed.
+- Your store's score now loads. The card stayed on "Preparing your score..." because the module asked for it with Magento's own integration token, which Trusteed does not accept. It now uses the same per-connection token as the WooCommerce and PrestaShop modules.
+
+## [1.3.13] - 2026-11-13
+
+### Added
+- "Activate my protection": Home shows a button to activate your trust seal (the key Trusteed signs your sales with). It is an explicit step you take; nothing activates it for you. The Security page now says whether your orders are signed according to the real state, instead of always claiming it.
+- Catalog publishing and the delay heartbeat work without a secret you cannot get. The module signs its internal calls with a key derived from your own connection; the old "Internal HMAC Secret" field is gone from the setup page (a stored one still works as a fallback).
+
+### Changed
+- The setup page is tidier (no blank gap), the support window and the page titles are translated, and "Trust Receipts" is written the same in English and Spanish. Lines of text that overlapped in "Who I sell to" and "My rules" no longer do.
+
+### Fixed
+- A clean install now stays connected. After connecting a store with no previous data, the module did not keep the integration token it had just created, so Home and the whole panel said "You have not connected your store yet" and the delivery queue could not sign in. It is now saved when you connect.
+
+## [1.3.12] - 2026-11-13
+
+### Fixed
+- Orders now reach Trusteed. Three problems kept every order stuck in the module's delivery queue: the queue worker failed on a query that MariaDB and MySQL reject, the order event carried an empty agent field that Trusteed refused, and its date was not in the format Trusteed expects. Each order now moves from "pending" to "delivered".
+
+## [1.3.11] - 2026-11-13
+
+### Added
+- The module now sets up checkout protection by itself. When you connect your store, it asks Trusteed for the protection ID and key and saves them. Before, the setup asked you to paste both by hand.
+
+### Changed
+- The setup page speaks plainly ("Extra security key (optional)", "Checkout protection", "Protection ID", "Connect your store") instead of internal terms, and no longer mixes English and Spanish. Spanish translation included.
+
+## [1.3.10] - 2026-11-13
+
+### Fixed
+- The Trusteed screens in the Magento admin load again. Every page (Home, My sales, My rules, Settings...) showed "We can't connect to Trusteed right now": the module asked Trusteed for its panel access token without saying which connection it belongs to. It now sends the connection id.
+
+## [1.3.9] - 2026-11-13
+
+### Added
+- The "Trusteed" integration also gets the permissions to invoice an order and add a comment to it, which Trusteed's demo purchases use to leave a paid order in your store.
+
+### Fixed
+- After connecting, the module now stores the id of your Trusteed store (not your merchant account) as `merchant_id`. With the account id, the checkout rules and the rule snapshot answered "403 cross_merchant_access_denied" and agent checkouts were evaluated as if the rules service were down.
+
+## [1.3.8] - 2026-11-13
+
+### Added
+- The module creates the "Trusteed" integration in Magento with only the permissions the connector reads (catalog, stock, store settings, orders) and enables integration tokens as Bearer tokens. Before, you had to create it by hand in System > Integrations.
+
+### Changed
+- If Trusteed refuses the connection, the panel says why (expired code, URL already linked to another account, invalid URL) instead of a generic error.
+
+### Fixed
+- "Connect with Trusteed" now completes the connection. Four things stopped it: the form posted to a URL that does not exist (404), the optional "Internal HMAC Secret" was mandatory, the code exchange called a route without the `/api/v1` prefix and left out the store URL, store id and integration token the API requires, and the browser dropped the pop-up's link to the store so the code never arrived (fixed on the Trusteed side).
+
+## [1.3.7] - 2026-11-12
+
+### Added
+- The agent-readiness panel names the new "merchant decision" probe result ("Your choice" / "Decisión tuya") instead of showing it as an unrecognised state.
+
+### Fixed
+- The "Client types" labels in the Spanish panel read "Tipos de Client" (a mixed-language leftover); they now say "Tipos de cliente".
+- The "ChatGPT / OpenAI" client type description in the Spanish panel read as if a word was missing; it now says "los GPT creados con ChatGPT y Codex".
+
+## [1.3.6] - 2026-11-03
+
+### Added
+- A browser agent that checks out in your store is now recognised by its Web Bot Auth signature, and the checkout exposes WebMCP tools that mark the order as placed by an agent. The signature mode is a new setting (off by default).
+
+### Changed
+- When an agent checkout is blocked, the agent always receives the reason, naming the limit, category or product that caused it and, for order limits, the rule, the cap and the order value.
+
+### Fixed
+- Rules R034, R022 and R014 now reach every checkout surface, including the offline safety valve.
+- The Pending approvals panel no longer brings back a purchase that was already decided and shows the products of the cart; approving or rejecting leaves a confirmation message.
+
+### Security
+- An agent token without a `merchantId` claim is now rejected, as in the PrestaShop and Odoo integrations. Conforming agents always send it.
+
+## [1.3.5] - 2026-10-13
+
+Tag only: no GitHub release was created for this version (the date is that of the tag's commit). Notes below are from the project README.
+
+### Added
+- `/.well-known/ucp` now answers on the storefront. It redirects to the UCP profile generated for your store, so agents that look for it on your domain find it. If the store is not connected yet it returns 404 instead of a broken redirect.
+- The module reports its capabilities to the platform every hour, not only on install and upgrade, so a healthy store with little traffic no longer drifts into looking inactive.
+
+### Changed
+- Signed rule snapshots and the keys that verify them are checked more strictly (size cap, expiry, header checks, cached key lookups). For an agent checkout, a snapshot with an invalid signature now blocks in every failure mode, and a missing or unreadable one follows the failure mode you configured.
+- A human checkout is never blocked by an outage on Trusteed's side (network error, timeout, unreadable answer). Only your own rules that apply to everyone can block it. Your failure mode applies to agent checkouts only.
+- When an agent's history cannot be read, the configured policy for that case applies, rather than the missing value being read as zero.
+- The admin menu now has seven entries in the same order as the other platforms. Security and Agent Readiness are no longer in the menu but are still reachable by URL and from links inside the panel.
+- Uninstalling the module with `bin/magento module:uninstall` now tells the platform, so the store stops being listed in the public directory. Deleting the files by hand cannot send that notice.
+
+### Fixed
+- The admin controller directory for Agent Readiness is now named `Agentreadiness`, matching its route and layout handle.
+- A DID that is only declared (not verified) travels as an anonymous agent, never as the agent id (monorepo commit of 2026-09-30, "Magento 1.3.5").
+
+## [1.3.4] - 2026-09-09
+
+### Added
+- An admin notice now appears when checkout enforcement is silently off because the store has not finished connecting yet (no installation ID). Previously the assistant answered "configuration saved successfully" while no rule was evaluated on any checkout.
+- The guide now warns not to edit the Webhook Secret by hand after connecting: it breaks webhook signatures without any error.
+
+### Fixed
+- The connection guide (English and Spanish) sent merchants to a settings screen that does not exist (Dashboard > Settings > Integrations > Magento) to copy the Merchant ID, Integration Token and Webhook Secret by hand. The real flow is a one-time popup token exchanged for the final credentials automatically; both guides now describe it.
+
+## [1.3.3] - 2026-09-03
+
+### Added
+- A check that could not run now says why in one of four groups (nothing to do, needs configuration, waiting for data, or one of our own checks failed) instead of one flat list of unexplained grays.
+- The panel now shows which Trusteed server answered your request, as a short opaque label. It never reveals a hostname or service name.
+
+## [1.3.2] - 2026-08-29
+
+### Added
+- Settings now lets you choose which tools your store serves to agents. If you never saved a list, the panel tells you that what you serve is the basic set the platform ships with, not a choice of yours.
+- A button to re-run the readiness check without waiting for the daily sweep; the panel remembers what changed since the previous run.
+
+### Changed
+- Trusteed's own outages no longer count as your store's mismatches. The panel keeps them separate, because there is nothing you can do about them.
+
+## [1.3.1] - 2026-08-29
+
+### Added
+- Every finding carries a link to where it is fixed, and the merchant's own claims (the delivery promise and the rest) appear with the backing each one has.
+
+### Changed
+- A store with no run yet reads as "checking" instead of "checked once a day": opening the panel already triggers the first run in the background.
+
+### Fixed
+- The agent readiness page shipped without its stylesheet, so the panel rendered unstyled.
+- The panel could show its shell in one language and the diagnosis in another. The resolved language now travels with the texts instead of being detected twice.
+
+## [1.3.0] - 2026-08-27
+
+### Added
+- Agent readiness dashboard ("Can agents find me?") in the admin panel. It contrasts what your store advertises against what it actually answers, in 16 checks, and shows all sixteen, not only the ones that fail. A check that could not run says why (store not connected, no delivered orders yet, nothing to compare this time).
+- The README documents the dashboard and each check in English, Spanish, German and French.
+
+### Fixed
+- The diagnosis was written in Spanish inside the API and shown verbatim. The checks now emit language-neutral codes and the text is composed when served, in the language you are using.
+- Check C1 ("you advertise tools your store does not serve") counted the full public catalogue as served when no tool list was configured, reporting 46 of 48 answering when the server actually serves 12.
+- Check C6 ("you advertise as available something that is switched off") reported a capability as off whenever its flag was unset, even for flags that are on by default, a false alarm on every store.
+
+## [1.2.1] - 2026-08-17
+
+### Fixed
+- `bin/magento trusteed:check-webserver` always reported `FAIL`, even against a correctly served manifest: it required a top-level `mcpVersion` key that the manifest has never had (the version key is `schema_version`).
+- The admin panel bundle (`view/adminhtml/web/js/admin-spa.js`) shipped unminified (869 KB / 25,064 lines instead of 490 KB / 41 lines). Rebuilt from source.
+- Rule R047 (minimum contribution amount) had no form field in the admin panel; its parameters could only be set via the API. Displaying a merchant category name also printed the anti-injection delimiters around it; they are now stripped for display.
+- Documentation: the README advertised two configuration fields that do not exist and omitted seven that do, gave the agent-token window as 300 seconds instead of 330, listed six admin pages under invented names (there are nine), pointed at a host that does not resolve for receipts, and promised x402 and peer-to-peer capabilities the module does not implement.
+- Documentation: `USER_GUIDE.md` / `USER_GUIDE_ES.md` described five of the six rows of the rule-configuration table with the wrong rule (R007 and R005 swapped) and made two false claims (locally evaluated rules, a non-existent catalog-visibility attribute). Corrected against the real rule definitions; R030, R032, R035 and R042 added.
+
+## [1.2.0] - 2026-07-30
+
+### Added
+- The connector reports which cart signals this installation can project (`POST /api/v1/enforcement/capabilities`, HMAC-signed, sent once per capability-set version), so the panel can warn when a rule whose signal never arrives is switched on.
+
+### Fixed
+- Trust scores with a decimal (for example 81.4) were displayed as "no score" because the Health tab parsed the score with `is_int()`. They are now normalised and shown with the decimal intact.
+- Rule R036 (max line-item value) read its cap from `maxCents`; the canonical parameter is `maxCentsPerLine`, so the rule could never fire.
+
+### Security
+- The agent token verifier treated `exp`, `iat` and `nonce` as optional, so a token that omitted a claim skipped expiry and max-age checks. All three claims are now mandatory (`nonce` 16-64 characters).
+- The enforcement snapshot's signed freshness window (`validUntil`) was ignored, so an expired snapshot was applied as if current. An expired snapshot is now treated as absent and the merchant's fallback policy applies.
+
+## [1.1.1] - 2026-07-23
+
+### Fixed
+- The "My Sales" page mounted a static placeholder that never reached the actual TrustReceipt list. It now mounts the real admin SPA in the "Mis Ventas" section, as Rules and Agents do. Admin SPA bundle rebuilt.
+
+## [1.1.0] - 2026-07-12
+
+### Added
+- Offline safety-valve evaluator (`OfflineSafetyValveEvaluator`): when the remote rules-evaluation API is unreachable, the module enforces the same universal merchant rules locally instead of only falling back to a blanket allow/block policy.
+
+### Fixed
+- Checkout enforcement was skipped entirely for organic (non-agent) checkouts: merchant rules such as maximum order amount, blocked countries and business-hours restrictions only ran when an agent DID was present. They now apply to every checkout.
+- The support "Send diagnostics" endpoint called the wrong backend path.
+
+### Security
+- The enforcement snapshot fetched from the Trusteed backend is now cryptographically verified (Ed25519 signature check against the published JWKS) before it is trusted.
+- `EnforcementClient` no longer fabricates a placeholder `dev-bypass` signature when the HMAC secret is not yet configured; requests now fail safely open (`ALLOW`) with a distinct log line.
+
+## [1.0.0] - 2026-06-29
+
+Release published 2026-06-29; the project README dates this version 2026-06-18.
+
+### Added
+- Initial release: installable Magento 2 module.
+- MCP manifest endpoint.
+- Webhook outbox with retry/backoff.
+- Agent token verification (Ed25519).
+- Human-in-the-loop (HITL) enforcement gate.
+- Admin SPA dashboard.
