@@ -63,6 +63,14 @@
                  consulta para un agente con token válido. -->
             <argument name="historyFetcher" xsi:type="object">Trusteed\AgenticCommerce\Service\AgentHistoryFetcher</argument>
             <argument name="browserSignature" xsi:type="object">Trusteed\AgenticCommerce\Service\BrowserAgentSignature</argument>
+            <argument name="signatureStore" xsi:type="object">Trusteed\AgenticCommerce\Service\BrowserSignatureSessionStore</argument>
+        </arguments>
+    </type>
+    <!-- Atribución de firma entre peticiones de la misma sesión. El Proxy difiere la creación de la sesión de
+         checkout: una petición sin firma no la abre (sólo se toca tras una verificación `verified`). -->
+    <type name="Trusteed\AgenticCommerce\Service\BrowserSignatureSessionStore">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Checkout\Model\Session\Proxy</argument>
         </arguments>
     </type>
 

@@ -224,6 +224,18 @@ seinem Datum**, damit niemand das Urteil von gestern für das von heute hält.
 
 ## Änderungsprotokoll
 
+### 1.3.21
+
+- Sicherheit: die Integration „Trusteed“ erhält in einem echten Shop keine `Magento_Sales::*`-Berechtigung mehr (der Connector liest nur Katalog, Bestand und Shop-Einstellungen). `bin/magento setup:upgrade` kürzt eine bestehende Integration; ihr Token bleibt unberührt.
+- Hinzugefügt: signiert ein Browser-Agent seine Navigation mit Web Bot Auth, aber nicht die letzte Anfrage, die die Bestellung auslöst, wird die verifizierte Signatur 30 Minuten in der serverseitigen Sitzung Ihres Shops gemerkt, gebunden an denselben Warenkorb. Jede Bestellung speichert eine kurze Spur der Signaturprüfung in einer neuen Spalte `trusteed_browser_signature`; führen Sie nach dem Update `bin/magento setup:upgrade` aus.
+- Sicherheit: nur eine verifizierte Signatur wird gemerkt, und nichts, was der Browser sendet, kann sie erzeugen.
+- Hinzugefügt: neuer Tab „Agenturen mit Zugriff“ in den Einstellungen des Panels: Sie sehen, welche Agenturen die Daten Ihres Shops einsehen können, wann jede zuletzt zugegriffen hat und deren Zugriffsprotokoll. Einen ausstehenden Zugriff können Sie bestätigen oder jederzeit entziehen.
+- Hinzugefügt: „Verkäufe nach Agent“: die Verkäufe, die Agenten in den letzten 30 Tagen getätigt haben, nach Agent und Kanal. Erscheint, sobald Trusteed die Daten hat.
+- Hinzugefügt: eine Auswahl der Vertrauensstufe Ihrer Regeln für Agenten sowie die Möglichkeit, einen bestimmten Agenten zu sperren oder zuzulassen.
+- Geändert: Beträge der Regeln werden in der Shop-Währung statt in Cent angezeigt; der Pflichtfeld-Hinweis erscheint nur, wenn das Feld fehlt.
+- Geändert: Lässt sich eine Zahl nicht messen, zeigt das Panel „nicht gemessen“ statt 0.
+- Geändert: verständlichere Texte zu Agenten-Aktionen in den Belegen und in den Bildschirmen für Vertrauensstufen und Agenten.
+
 ### 1.3.20
 
 - Neu: Unter Shops > Einstellungen > Konfiguration > Trusteed > Agentic Commerce > Store policy pages wählen Sie die Seiten, auf denen Ihr Shop seine Bedingungen, seine Datenschutzerklärung sowie die Informationen zu Rückgabe und Widerruf veröffentlicht. Das Modul teilt Trusteed deren Adressen mit; für jede leer gelassene Seite wird nichts gesendet.

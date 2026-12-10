@@ -222,6 +222,18 @@ sa date**, pour que personne ne prenne le verdict d'hier pour celui d'aujourd'hu
 
 ## Journal des modifications
 
+### 1.3.21
+
+- Sécurité : l'intégration « Trusteed » ne reçoit plus aucune permission `Magento_Sales::*` sur une boutique réelle (le connecteur lit uniquement le catalogue, le stock et les réglages de la boutique). `bin/magento setup:upgrade` réduit une intégration existante ; son jeton n'est pas touché.
+- Ajouté : lorsqu'un agent de navigateur signe sa navigation avec Web Bot Auth mais pas la requête finale qui passe la commande, la signature vérifiée est mémorisée 30 minutes dans la session serveur de votre boutique, liée au même panier. Chaque commande conserve une courte trace de la vérification dans une nouvelle colonne `trusteed_browser_signature` ; exécutez `bin/magento setup:upgrade` après la mise à jour.
+- Sécurité : seule une signature vérifiée est mémorisée, et rien de ce qu'envoie le navigateur ne peut la créer.
+- Ajouté : onglet « Agences avec accès » dans les Réglages du panneau : vous voyez quelles agences peuvent consulter les données de votre boutique, quand chacune y a accédé pour la dernière fois et son journal d'accès. Vous pouvez confirmer un accès en attente ou le retirer à tout moment.
+- Ajouté : « Ventes par agent » : les ventes réalisées par des agents ces 30 derniers jours, par agent et par canal. Affiché lorsque Trusteed dispose des données.
+- Ajouté : un sélecteur du niveau de confiance de vos règles pour les agents, et la possibilité de bloquer ou d'autoriser un agent précis.
+- Modifié : les montants des règles s'affichent dans la devise de la boutique et non en centimes ; l'avertissement de champ obligatoire n'apparaît que si le champ manque.
+- Modifié : lorsqu'un chiffre ne peut pas être mesuré, le panneau affiche « non mesuré » au lieu de 0.
+- Modifié : textes plus clairs pour les actions des agents dans les reçus et dans les écrans de niveaux de confiance et d'agents.
+
 ### 1.3.20
 
 - Nouveau : dans Boutiques > Paramètres > Configuration > Trusteed > Agentic Commerce > Store policy pages, vous pouvez choisir les pages où votre boutique publie ses conditions, sa politique de confidentialité et ses informations sur les retours et la rétractation. Le module communique leurs adresses à Trusteed ; pour chaque page laissée vide, rien n'est envoyé.

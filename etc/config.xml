@@ -6,6 +6,7 @@
             <features>
                 <browser_agent_signature_mode>observe</browser_agent_signature_mode>
                 <webmcp_checkout_tools>0</webmcp_checkout_tools>
+                <demo_order_permissions>0</demo_order_permissions>
             </features>
         </trusteed_general>
     </default>

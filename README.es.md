@@ -225,6 +225,18 @@ Las comprobaciones se ejecutan una vez al día y la página enseña el resultado
 
 ## Registro de cambios
 
+### 1.3.21
+
+- Seguridad: la integración «Trusteed» ya no recibe ningún permiso `Magento_Sales::*` en una tienda real (el conector solo lee catálogo, stock y ajustes de la tienda). `bin/magento setup:upgrade` recorta una integración existente; su token no se toca.
+- Añadido: cuando un agente de navegador firma su navegación con Web Bot Auth pero no la petición final que hace el pedido, la firma verificada se recuerda 30 minutos en la sesión del servidor de tu tienda, ligada al mismo carrito. Cada pedido guarda un breve rastro de la comprobación de la firma en una columna nueva `trusteed_browser_signature`; ejecuta `bin/magento setup:upgrade` tras actualizar.
+- Seguridad: solo se recuerda una firma verificada y nada de lo que envía el navegador puede crearla.
+- Añadido: nueva pestaña «Agencias con acceso» en Ajustes del panel: ves qué agencias pueden consultar los datos de tu tienda, cuándo accedió cada una por última vez y su registro de accesos. Puedes confirmar un acceso pendiente o retirarlo cuando quieras.
+- Añadido: «Ventas por agente»: las ventas que hicieron agentes en los últimos 30 días, por agente y por canal. Aparece cuando Trusteed tiene los datos.
+- Añadido: un selector del peldaño de confianza de tus reglas para agentes y la opción de bloquear o permitir un agente concreto.
+- Cambiado: los importes de las reglas se muestran en la moneda de la tienda y no en céntimos, y el aviso de campo obligatorio sale solo si el campo falta.
+- Cambiado: cuando una cifra no se puede medir, el panel dice «no medido» en lugar de mostrar un 0.
+- Cambiado: textos más claros de las acciones de agentes en los recibos y en las pantallas de peldaños y de agentes.
+
 ### 1.3.20
 
 - Nuevo: en Tiendas > Ajustes > Configuración > Trusteed > Agentic Commerce > Store policy pages puedes elegir las páginas donde tu tienda publica sus condiciones, su política de privacidad y la información de devoluciones y desistimiento. El módulo comunica sus direcciones a Trusteed; de cada una que dejes vacía, no se envía nada.

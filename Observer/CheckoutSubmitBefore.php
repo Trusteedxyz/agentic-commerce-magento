@@ -23,6 +23,7 @@ use Trusteed\AgenticCommerce\Enforcement\R043HitlGate;
 use Trusteed\AgenticCommerce\Enforcement\TokenClaimSignals;
 use Trusteed\AgenticCommerce\Service\AgentTokenVerifier;
 use Trusteed\AgenticCommerce\Service\BrowserAgentSignature;
+use Trusteed\AgenticCommerce\Service\BrowserSignatureSessionStore;
 use Trusteed\AgenticCommerce\Service\EnforcementClient;
 use Trusteed\AgenticCommerce\Service\NonceOutcome;
 use Trusteed\AgenticCommerce\Service\AgentHistoryFetcher;
@@ -68,6 +69,9 @@ class CheckoutSubmitBefore implements ObserverInterface
      */
     public const SESSION_VERIFIED_AGENT_DID = 'trusteed_verified_agent_did';
 
+    /** Columna de `sales_order` con el rastro de la firma Web Bot Auth (JSON). */
+    public const ORDER_BROWSER_SIGNATURE_FIELD = 'trusteed_browser_signature';
+
     /** Marca que SOLO escribe el endpoint WebMCP (Controller/Webmcp/Checkout): el cliente no la puede quitar. */
     public const SESSION_AGENTIC_ORIGIN  = 'trusteed_agentic_origin';
     public const SESSION_AGENTIC_CHANNEL = 'trusteed_agentic_channel';
@@ -87,6 +91,7 @@ class CheckoutSubmitBefore implements ObserverInterface
         private readonly ?AgentHistoryFetcher $historyFetcher = null,
         private readonly ?RequestInterface $request = null,
         private readonly ?BrowserAgentSignature $browserSignature = null,
+        private readonly ?BrowserSignatureSessionStore $signatureStore = null,
     ) {}
 
     /**
@@ -160,7 +165,7 @@ class CheckoutSubmitBefore implements ObserverInterface
         }
 
         // C2 + A8 — resolved once; never throws (an unreadable source = no signal).
-        $identity    = $this->resolveAgentIdentity();
+        $identity    = $this->resolveAgentIdentity($this->quoteIdOf($quote));
         $verifiedDid = '';
         $webmcp      = $this->webmcpMarked();
         if ($webmcp) {
@@ -216,6 +221,7 @@ class CheckoutSubmitBefore implements ObserverInterface
 
         $this->checkoutSession->unsetData(self::SESSION_AGENTIC_ORIGIN);
         $this->checkoutSession->unsetData(self::SESSION_AGENTIC_CHANNEL);
+        $this->stampBrowserSignature($observer->getEvent()->getData('order'), $identity['signatureTrace'] ?? null);
 
         // ALLOW: SalesOrderSaveAfter sends this as agent_did (R023). Only a DID proven
         // by a VALID token; anything else clears it, so no later order inherits one.
@@ -773,9 +779,9 @@ class CheckoutSubmitBefore implements ObserverInterface
      * C2 — identity from the `X-Trusteed-Agent-*` headers, session fallback.
      * Never throws: a failure reading either source counts as "no signal".
      *
-     * @return array{did:string, token:string, agentic:bool, tokenRejected:bool, signatureIdentity?:string}
+     * @return array{did:string, token:string, agentic:bool, tokenRejected:bool, signatureIdentity?:string, signatureSource?:string}
      */
-    private function resolveAgentIdentity(): array
+    private function resolveAgentIdentity(?string $quoteId = null): array
     {
         $sessionDid = $sessionToken = '';
         $headers    = [];
@@ -790,7 +796,7 @@ class CheckoutSubmitBefore implements ObserverInterface
         } catch (\Throwable $e) {
             $this->logger->warning('[trusteed] request headers unreadable: ' . get_class($e));
         }
-        return $this->applyBrowserSignature(AgentIdentityResolver::resolve($headers, $sessionDid, $sessionToken));
+        return $this->applyBrowserSignature(AgentIdentityResolver::resolve($headers, $sessionDid, $sessionToken), $quoteId);
     }
 
     /**
@@ -799,15 +805,16 @@ class CheckoutSubmitBefore implements ObserverInterface
      * error o timeout dejan la clasificación como estaba. En `observe` solo se registra. Nunca lanza.
      *
      * @param array{did:string, token:string, agentic:bool, tokenRejected:bool} $identity
-     * @return array{did:string, token:string, agentic:bool, tokenRejected:bool, signatureIdentity?:string}
+     * @return array{did:string, token:string, agentic:bool, tokenRejected:bool, signatureIdentity?:string, signatureSource?:string}
      */
-    private function applyBrowserSignature(array $identity): array
+    private function applyBrowserSignature(array $identity, ?string $quoteId = null): array
     {
         if ($this->browserSignature === null || $this->request === null) {
             return $identity;
         }
         try {
-            if ($this->browserSignature->mode() === 'off') {
+            $mode = $this->browserSignature->mode();
+            if ($mode === 'off') {
                 return $identity;
             }
             $result = $this->browserSignature->resolve(
@@ -815,11 +822,35 @@ class CheckoutSubmitBefore implements ObserverInterface
                 method_exists($this->request, 'getMethod') ? (string)$this->request->getMethod() : 'POST',
                 method_exists($this->request, 'getRequestUri') ? (string)$this->request->getRequestUri() : ''
             );
-            if ($result === null || $this->browserSignature->mode() !== 'enforce') {
+            if ($result !== null && $result['status'] !== 'error') {
+                // Esta petición trae firma: manda ella. Un `spoofed` borra la atribución guardada; solo `verified` la renueva.
+                $this->signatureStore?->record($result);
+                $result['source'] = BrowserSignatureSessionStore::SOURCE_ORDER;
+            } else {
+                // Sin firma en el envío del pedido, o con un `error` NUESTRO (API caída): la guardada de ESTA sesión y ESTE quote.
+                $result = $this->signatureStore?->recall($quoteId);
+            }
+            if ($result === null) {
                 return $identity;
             }
+            // Rastro para el pedido (en observe y en enforce): lo escribe execute() tras el ALLOW.
+            $identity['signatureTrace'] = [
+                'status'     => (string)$result['status'],
+                'provider'   => (string)($result['provider'] ?? ''),
+                'keyId'      => (string)($result['keyId'] ?? ''),
+                'source'     => (string)$result['source'],
+                'verifiedAt' => isset($result['verifiedAt']) ? (string)$result['verifiedAt'] : null,
+            ];
+            if ($mode !== 'enforce') {
+                return $identity;
+            }
+            $this->logger->info('[trusteed] browser_agent_signature applied source=' . (string)$result['source'] . ' status=' . $result['status']);
             if ($result['status'] === 'verified' && $result['identity'] !== '') {
-                return array_merge($identity, ['agentic' => true, 'signatureIdentity' => $result['identity']]);
+                return array_merge($identity, [
+                    'agentic'           => true,
+                    'signatureIdentity' => $result['identity'],
+                    'signatureSource'   => (string)$result['source'],
+                ]);
             }
             if ($result['status'] === 'spoofed') {
                 return array_merge($identity, ['agentic' => true]);
@@ -828,5 +859,24 @@ class CheckoutSubmitBefore implements ObserverInterface
             $this->logger->warning('[trusteed] browser signature unreadable: ' . get_class($e));
         }
         return $identity;
+    }
+
+    /** Deja en el pedido el rastro de la firma (columna `trusteed_browser_signature`). Nunca lanza. */
+    private function stampBrowserSignature(mixed $order, ?array $trace): void
+    {
+        if ($trace === null || !is_object($order) || !method_exists($order, 'setData')) {
+            return;
+        }
+        try {
+            $order->setData(self::ORDER_BROWSER_SIGNATURE_FIELD, (string)json_encode(array_filter($trace, static fn ($v) => $v !== null)));
+        } catch (\Throwable $e) {
+            $this->logger->warning('[trusteed] browser signature trace not stamped: ' . get_class($e));
+        }
+    }
+
+    private function quoteIdOf(Quote $quote): ?string
+    {
+        $id = $quote->getId();
+        return $id === null || $id === '' || $id === 0 || $id === '0' ? null : (string)$id;
     }
 }

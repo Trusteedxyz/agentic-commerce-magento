@@ -44,5 +44,6 @@
     <table name="sales_order" resource="sales" comment="Sales Order">
         <column xsi:type="varchar" name="trusteed_receipt_uri" nullable="true" length="1024" comment="Trusteed TrustReceipt URI (immutable once set)"/>
         <column xsi:type="varchar" name="trusteed_receipt_status" nullable="true" length="16" comment="Trusteed receipt status"/>
+        <column xsi:type="text" name="trusteed_browser_signature" nullable="true" comment="Trusteed Web Bot Auth trace (JSON: status, provider, keyId, source, verifiedAt)"/>
     </table>
 </schema>

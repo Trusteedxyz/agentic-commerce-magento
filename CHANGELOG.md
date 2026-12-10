@@ -4,6 +4,30 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
+## [1.3.21] - 2026-12-10
+
+### Security
+- The "Trusteed" integration no longer receives any `Magento_Sales::*` permission on a real store: the connector only uses catalog, stock and store settings (Magento does not separate read from write in those resources). A store that updates and runs `bin/magento setup:upgrade` has the integration named "Trusteed" trimmed automatically (permissions only: the token and the consumer are not touched); integrations created by hand under another name keep their permissions. Trusteed's own demo store keeps the order permissions through the setting `trusteed_general/features/demo_order_permissions`; set it to 1 BEFORE `setup:upgrade`. If a demo store was updated with it at 0: `bin/magento config:set trusteed_general/features/demo_order_permissions 1`, `bin/magento cache:flush`, then save the Trusteed configuration again in the admin.
+
+### Added
+- When a browser agent signs its navigation with Web Bot Auth but not the final request that places the order, the verified signature is now remembered for 30 minutes in your store's server-side session, tied to the same cart. In the `enforce` signature mode the order is then treated as placed by that verified agent; in `observe` mode it only records it.
+- Each order now stores a short trace of the signature check (result, whether it came from the order request itself or from an earlier request in the session, and when it was verified) in a new `trusteed_browser_signature` column of the order table. Run `bin/magento setup:upgrade` after updating.
+
+### Security
+- Only a verified signature is remembered, a forged one removes it, and nothing the browser sends (cookies, headers, form fields) can create it. Early checks only happen for requests that carry signature headers from a session that already has a cart, at most 10 per session every 10 minutes.
+
+### Added (panel)
+
+- New "Agencies with access" tab in the panel Settings: you see which agencies can view your store's data, when each one last accessed it and its access log. You can confirm a pending access or withdraw it whenever you want.
+- "Sales by agent": the sales agents made in the last 30 days, by agent and by channel. It appears when Trusteed has the data.
+- A selector for the trust step of your rules for agents, and the option to block or allow a specific agent.
+
+### Changed (panel)
+
+- Rule amounts are shown in the store currency instead of cents, and the "required field" warning appears only when the field is missing.
+- When a figure cannot be measured, the panel says "not measured" instead of showing 0.
+- Clearer wording of agent actions in receipts and in the trust-step and agents screens.
+
 ## [1.3.20] - 2026-11-18
 
 ### Added

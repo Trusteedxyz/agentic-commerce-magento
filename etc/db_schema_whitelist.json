@@ -32,7 +32,8 @@
   "sales_order": {
     "column": {
       "trusteed_receipt_uri": true,
-      "trusteed_receipt_status": true
+      "trusteed_receipt_status": true,
+      "trusteed_browser_signature": true
     }
   }
 }

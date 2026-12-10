@@ -56,7 +56,7 @@ Customer → AI Agent → MCP Discovery → Your Magento Store
 | -------------------- | ------------------------------------------------------------------------------- |
 | **Agent**            | An AI assistant (Claude, ChatGPT, etc.) acting on behalf of a customer          |
 | **MCP**              | Model Context Protocol — the open standard agents use to interact with stores   |
-| **Trust Receipt**    | A cryptographically signed proof of each agent transaction (Ed25519)            |
+| **Trust Receipt**    | A signed proof of each agent purchase made over MCP through Trusteed (Ed25519)  |
 | **Rule**             | A merchant-defined constraint (max order value, allowed agents, HITL threshold) |
 | **HITL**             | Human-in-the-Loop — orders above a threshold require your manual approval       |
 | **Enforcement mode** | `observe` = log only; `enforce` = block orders that violate rules               |
@@ -162,18 +162,18 @@ be in `observe` mode (log only) or `enforce` mode (block violations).
 
 ### Common rules
 
-| Rule Code | Name                             | Description                                                                         |
-| --------- | -------------------------------- | ----------------------------------------------------------------------------------- |
-| R001      | Verified Agent Required          | Requires a cryptographically identified buying agent; rejects anonymous agents      |
-| R005      | Revoked Agent Block              | Blocks agents that have been revoked or suspended                                   |
-| R007      | Cross-Merchant Abuse Signal      | Blocks agents carrying an abuse signal raised across merchants                      |
-| R011      | Repeat Failed Checkout           | Blocks agents with too many recent failed checkout attempts                         |
-| R022      | Payment Rail Restriction         | Restricts which payment methods or rails agent checkout may use                     |
-| R030      | Simple Controls                  | Basic max-amount and allowed-country controls in a single rule                      |
-| R032      | Category Blocklist               | Blocks agent purchases in categories you list (alcohol, tobacco, weapons, adult)    |
-| R035      | Max Order Value                  | Caps the total amount of an agent order                                             |
-| R042      | Max Orders Per Agent Per Day     | Caps successful orders per agent per 24 h — complements R011, which counts failures |
-| R043      | Agent Checkout Approval Required | Requires your manual approval for **every** agent order via the HITL flow           |
+| Rule Code | Name                             | Description                                                                             |
+| --------- | -------------------------------- | --------------------------------------------------------------------------------------- |
+| R001      | Verified Agent Required          | Requires a cryptographically identified buying agent; rejects anonymous agents          |
+| R005      | Revoked Agent Block              | Blocks agents that have been revoked or suspended                                       |
+| R007      | Cross-Merchant Abuse Signal      | Blocks agents carrying an abuse signal raised across merchants                          |
+| R011      | Repeat Failed Checkout           | Blocks agents with too many recent failed checkout attempts                             |
+| R022      | Payment Rail Restriction         | Restricts which payment methods or rails agent checkout may use                         |
+| R030      | Simple Controls                  | Basic max-amount (taxes and shipping included) and allowed-country controls in one rule |
+| R032      | Category Blocklist               | Blocks agent purchases in categories you list (alcohol, tobacco, weapons, adult)        |
+| R035      | Max Order Value                  | Caps the total amount of an agent order, taxes and shipping included                    |
+| R042      | Max Orders Per Agent Per Day     | Caps successful orders per agent per 24 h — complements R011, which counts failures     |
+| R043      | Agent Checkout Approval Required | Requires your manual approval for **every** agent order via the HITL flow               |
 
 Codes and names above are the canonical ones. A rule code means the same thing on
 every platform, so `R035` is the amount cap everywhere — do not read a code by its

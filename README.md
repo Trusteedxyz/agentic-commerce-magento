@@ -238,6 +238,18 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 ## Changelog
 
+### 1.3.21
+
+- Security: the "Trusteed" integration no longer receives any `Magento_Sales::*` permission on a real store (the connector only reads catalog, stock and store settings). `bin/magento setup:upgrade` trims an existing integration; its token is not touched.
+- Added: when a browser agent signs its navigation with Web Bot Auth but not the final request that places the order, the verified signature is remembered for 30 minutes in the store's server-side session, tied to the same cart. Each order stores a short trace of the signature check in a new `trusteed_browser_signature` column; run `bin/magento setup:upgrade` after updating.
+- Security: only a verified signature is remembered, and nothing the browser sends can create it.
+- Added: new "Agencies with access" tab in the panel Settings: you see which agencies can view your store's data, when each one last accessed it and its access log. You can confirm a pending access or withdraw it whenever you want.
+- Added: "Sales by agent": the sales agents made in the last 30 days, by agent and by channel. It appears when Trusteed has the data.
+- Added: a selector for the trust step of your rules for agents, and the option to block or allow a specific agent.
+- Changed: rule amounts are shown in the store currency instead of cents, and the "required field" warning appears only when the field is missing.
+- Changed: when a figure cannot be measured, the panel says "not measured" instead of showing 0.
+- Changed: clearer wording of agent actions in receipts and in the trust-step and agents screens.
+
 ### 1.3.20
 
 - Added: in Stores > Settings > Configuration > Trusteed > Agentic Commerce > Store policy pages you can choose the pages where your store publishes its terms, privacy policy and returns and withdrawal information. The module tells Trusteed their addresses. For each one you leave empty, nothing is sent.

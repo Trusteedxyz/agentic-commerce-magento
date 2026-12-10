@@ -57,7 +57,7 @@ Cliente → Agente IA → Descubrimiento MCP → Su Tienda Magento
 | ------------------------ | ---------------------------------------------------------------------------------------------- |
 | **Agente**               | Un asistente IA (Claude, ChatGPT, etc.) que actúa en nombre de un cliente                      |
 | **MCP**                  | Model Context Protocol — el estándar abierto que los agentes usan para interactuar con tiendas |
-| **Trust Receipt**        | Prueba firmada criptográficamente de cada transacción de agente (Ed25519)                      |
+| **Trust Receipt**        | Prueba firmada de cada compra de agente por MCP a través de Trusteed (Ed25519)                 |
 | **Regla**                | Una restricción definida por el comerciante (valor máximo, agentes permitidos, umbral HITL)    |
 | **HITL**                 | Human-in-the-Loop — los pedidos por encima de un umbral requieren su aprobación manual         |
 | **Modo de cumplimiento** | `observe` = solo registrar; `enforce` = bloquear pedidos que infrinjan reglas                  |
@@ -172,9 +172,9 @@ Cada regla puede estar en modo `observe` (solo registrar) o `enforce` (bloquear 
 | R007   | Señal de abuso entre comercios      | Bloquea agentes que arrastran una señal de abuso levantada en otros comercios                    |
 | R011   | Checkouts fallidos repetidos        | Bloquea agentes con demasiados intentos de checkout fallidos recientes                           |
 | R022   | Restricción de vía de pago          | Restringe qué métodos o vías de pago admite el checkout de agente                                |
-| R030   | Controles simples                   | Tope de importe y países permitidos, en una sola regla                                           |
+| R030   | Controles simples                   | Tope de importe (impuestos y envío incluidos) y países permitidos, en una sola regla             |
 | R032   | Lista de categorías bloqueadas      | Bloquea las compras de agente en las categorías que usted liste (alcohol, tabaco, armas, adulto) |
-| R035   | Importe máximo de pedido            | Limita el importe total de un pedido de agente                                                   |
+| R035   | Importe máximo de pedido            | Limita el importe total de un pedido de agente, impuestos y envío incluidos                      |
 | R042   | Máximo de pedidos por agente al día | Limita los pedidos con éxito por agente cada 24 h — complementa a R011, que cuenta los fallos    |
 | R043   | Aprobación de checkout obligatoria  | Exige su aprobación manual para **cada** pedido de agente, vía el flujo HITL                     |
 
