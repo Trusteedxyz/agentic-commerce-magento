@@ -65,7 +65,7 @@ Unter **Stores → Configuration → Trusteed → Agentic Commerce → Features*
 |-------------|-----------------|----------|
 | Browser agent signature (Web Bot Auth) | Prüft die Signatur von Browser-Agenten (RFC 9421). *Observe* prüft und protokolliert; *Enforce* behandelt die Bestellung zusätzlich als von diesem verifizierten Agenten aufgegeben. | Observe |
 | WebMCP checkout tools | Erlaubt einem Browser-Agenten, den Checkout zu lesen und auszufüllen. Er gibt die Bestellung nie auf: Der Käufer bestätigt. | Aus |
-| Enable WebMCP Bridge | Fügt das Bridge-Skript im Shop hinzu. Bei Hyvä- und PWA-Studio-Themes automatisch deaktiviert. | Aus |
+| Enable WebMCP Bridge | Fügt das Bridge-Skript im Shop hinzu: Ein Browser-Agent kann den Katalog durchsuchen und einen Gast-Warenkorb verwalten. Er gibt die Bestellung nie auf: Der Käufer bestätigt im Shop-Checkout. Bei Hyvä- und PWA-Studio-Themes automatisch deaktiviert. | Aus |
 
 ## Video-Anleitung
 
