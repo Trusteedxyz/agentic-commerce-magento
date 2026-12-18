@@ -2,79 +2,96 @@
 
 # Trusteed Agentic Commerce para Magento 2
 
-Los agentes de IA son un tipo nuevo de comprador online. Con Trusteed, la red que conecta a negocios y agentes, pueden comprar en tu tienda con las condiciones que tú fijes.
+Los agentes de compra con IA ya pueden encontrar productos y hacer pedidos en nombre de las personas. Este módulo te deja decidir qué puede hacer un agente en tu tienda y te da una prueba firmada de lo que hizo.
 
-- Define tus reglas de negocio: a quién dejas comprar, hasta qué importe, qué categorías no quieres ofrecer a los agentes, límites de precio, niveles de stock que te protejan de agentes fraudulentos, y más.
-- Recibe recibos firmados. Cada compra que un agente hace por MCP a través de Trusteed genera un recibo firmado criptográficamente y verificable, en el que cualquier cambio posterior en su contenido se detecta. Registra lo que hizo el agente; por sí solo no es una firma ni un sello de tiempo electrónicos cualificados, así que no sirve como evidencia de disputa lista para un banco o un tribunal.
-- Consulta lo que hacen los agentes: cuánto gastan, qué productos compran y con qué frecuencia.
-- Bloquea a los agentes que parezcan peligrosos o den problemas.
-- Acepta pagos de agentes en divisas digitales. La red Trusteed los liquida sobre el protocolo x402. Este módulo no procesa esos pagos por su cuenta, así que tu checkout de Magento sigue como está hoy. Los rails de pago se configuran en el lado de Trusteed y se muestran en el panel de administración.
-- Deja que los agentes compren en tu tienda a través de la red Trusteed, que aporta la identidad, las reglas y, en las compras que los agentes hacen por MCP, el recibo. El cobro sigue pasando por los métodos de pago que ya tienes en Magento.
+- **Tú pones los límites.** Importes máximos, países, categorías y productos que los agentes no pueden comprar, horarios, qué agentes permites o bloqueas y compras que esperan tu aprobación.
+- **Tú guardas la prueba.** Cuando un agente completa una compra por el checkout MCP de Trusteed en una tienda con la protección activada, Trusteed emite un recibo firmado. Si el contenido se cambia después, la comprobación de la firma falla.
+- **Tú ves lo que hacen los agentes.** Qué agentes llegaron, qué decidieron tus reglas y qué compraron.
+
+Trusteed nunca toca tu dinero ni los números de tarjeta. El módulo no procesa pagos: el checkout y los métodos de pago de tu Magento siguen como están. Trusteed no verifica la identidad ni la edad de los compradores ni de las personas que hay detrás de los agentes.
+
+**Estado:** la integración con Magento forma parte del programa de comercios fundadores de Trusteed, con incorporación guiada gratuita («Con acompañamiento»). La ponemos en marcha contigo.
+
+## Qué incluye el módulo
+
+### Control
+
+| Función | Dónde | Notas |
+|---------|-------|-------|
+| **Reglas de negocio en el checkout.** Cada pedido se comprueba con tus reglas antes de que Magento lo cree; un pedido bloqueado se detiene. | Trusteed → My rules | Tú eliges qué reglas están activas |
+| **Aprobación antes del pago.** Una regla puede pausar la compra de un agente hasta que la apruebes o la rechaces. | Trusteed → My sales → To approve | Se aplica cuando enciendes la regla |
+| **Hasta dónde llega un agente.** Elige un peldaño: *Quote without charging*, *Purchase with approval* o *Delegated purchase*. Puedes volver atrás cuando quieras y tus límites se conservan. | Trusteed → My rules | El panel marca cada peldaño como Disponible, Con acompañamiento o Previsto |
+| **Permitir o bloquear agentes concretos**, y activar o desactivar las compras de invitado. | Trusteed → My rules / Agents | |
+| **Qué pueden ver los agentes.** Productos y categorías tienen el ajuste *Visible to Agents*. | Catálogo → producto o categoría | Visible por defecto |
+| **Qué herramientas sirve tu tienda a los agentes.** | Trusteed → Settings | Conjunto básico hasta que guardas una lista |
+
+Una caída de Trusteed no bloquea a tus compradores humanos. Si nuestro servicio no responde, las reglas de toda la tienda que se aplican a todos (importe máximo, países, horario y similares) se siguen ejecutando dentro de Magento, sobre la última instantánea de reglas verificada. Las compras de agente se detienen por defecto en ese caso.
+
+### Prueba
+
+| Función | Dónde |
+|---------|-------|
+| **Activate my protection.** Crea la clave con la que Trusteed firma los recibos de tu tienda. Nada la activa por ti. | Trusteed → Home |
+| **Recibos firmados** de las compras que los agentes completan por el checkout MCP de Trusteed: con su estado, legibles campo a campo y descargables en ZIP. | Trusteed → My sales → AI Sales |
+| **Comprueba tú mismo un recibo.** Los verificadores de código abierto de Trusteed comprueban un recibo sin conexión: `@trusteed/verifier` (npm) y `trusteed-verifier` (PyPI). | Fuera de Magento |
+| **Registro de auditoría** de la actividad de agentes y de los cambios de seguridad. | Trusteed → My sales → Audit |
+
+Un recibo es un registro firmado de lo ocurrido y de lo que decidieron tus reglas. Por sí solo no prueba el pago ni quién tiene razón en una disputa, y no es una firma ni un sello de tiempo electrónicos cualificados. Otras vías de compra (ACP REST, WebMCP, pago en el navegador) se miden por separado.
+
+### Visibilidad
+
+- **Trust:** la puntuación de confianza de tu tienda y el siguiente paso para mejorarla.
+- **Can AI agents buy here?** (pestaña dentro de Trust): lo que dice un escáner externo, si lo que tu tienda anuncia coincide con lo que responde de verdad y qué agentes la han visitado. Tres columnas separadas, nunca una nota media; una comprobación que no pudo ejecutarse lo dice y da el motivo.
+- **Sales by agent** (nombre en el panel): pedidos de agentes confirmados en los últimos 30 días, por agente y por canal.
+- **Agencies with access** (Settings): qué agencia puede ver los datos de tu tienda, cuándo lo hizo por última vez y un botón para confirmar o retirar ese acceso.
+- **Payment methods:** los métodos de pago que Trusteed comunica para tu tienda. Los pagos en moneda digital por x402 están en pruebas (sin dinero real).
+
+### Descubrimiento
+
+Una vez conectada, tu tienda publica en su propio dominio:
+
+- `/.well-known/mcp.json`: un manifiesto firmado que dice a los agentes cómo llegar a tu tienda (es un documento de descubrimiento, no el endpoint MCP en sí).
+- `/.well-known/ucp`: el perfil UCP de tu tienda.
+- `/nlweb/products`: tu catálogo visible para agentes como datos estructurados.
+
+### Opcional, para agentes de navegador
+
+En **Tiendas → Configuración → Trusteed → Agentic Commerce → Features**:
+
+| Ajuste | Qué hace | Por defecto |
+|--------|----------|-------------|
+| Browser agent signature (Web Bot Auth) | Verifica la firma de los agentes de navegador (RFC 9421). *Observe* verifica y registra; *Enforce* además trata el pedido como hecho por ese agente verificado. | Observe |
+| WebMCP checkout tools | Permite a un agente de navegador leer y rellenar el checkout. Nunca hace el pedido: confirma el comprador. | Desactivado |
+| Enable WebMCP Bridge | Añade el script puente en la tienda. Se desactiva solo en temas Hyvä y PWA Studio. | Desactivado |
 
 ## Vídeo guía
 
-[![Vídeo guía: instalación y configuración de Trusteed para Magento 2](https://img.youtube.com/vi/nKYV0Pr96N8/maxresdefault.jpg)](https://youtu.be/nKYV0Pr96N8)
+[![Vídeo guía: instalar y configurar Trusteed para Magento 2](https://img.youtube.com/vi/VoVc5h3S7PU/maxresdefault.jpg)](https://youtu.be/VoVc5h3S7PU)
 
-**[Ver el screencast](https://youtu.be/nKYV0Pr96N8)**: instalación y configuración del módulo 1.3.16, unos 8 minutos.
-
-## Capturas de pantalla
-
-| Panel de control | Ventas de agentes | Reglas de negocio |
-|-----------|------------|----------------|
-| ![Dashboard](docs/screenshots/screenshot-02-dashboard.png) | ![Sales](docs/screenshots/screenshot-04-ventas.png) | ![Rules](docs/screenshots/screenshot-05-rules.png) |
-
-| Agentes | Reglas y opciones | Recibos de confianza |
-|--------|----------------|----------------|
-| ![Agents](docs/screenshots/screenshot-06-agentes.png) | ![Rules Detail](docs/screenshots/screenshot-07-rules-detail.png) | ![Trust Receipts](docs/screenshots/screenshot-08-trust-receipts.png) |
-
-| Asistente de configuración | Configuración del asistente |
-|-------------|-------------|
-| ![Setup](docs/screenshots/screenshot-01-setup-wizard.png) | ![Config](docs/screenshots/screenshot-03-setup-wizard-config.png) |
-
-| Ventas IA: Listado de recibos automatizados |
-|------------------------------------------------|
-| ![Listado de recibos](docs/screenshots/screenshot-09-receipts-list.png) |
-
-Cada pedido que un agente hace por MCP a través de Trusteed genera un recibo de confianza firmado, listado en **Trusteed → Mis ventas → Recibos de venta** con su estado de verificación y su URI. Desde el listado puedes abrir el detalle de un recibo para ver sus campos y copiar el JWS en bruto. Verificar por tu cuenta un JWS cualquiera todavía no tiene un endpoint público dedicado. Las demás vías de compra (ACP REST, WebMCP, pago en navegador) se miden por separado. La cobertura medida se publica en /status y /api/v1/health (`trust_receipt_coverage`).
-
-## Características
-
-- Endpoint MCP en `/.well-known/mcp.json`: descubierto automáticamente por las plataformas de agentes de IA.
-- Cola de salida de webhooks (outbox): entrega fiable de pedidos, envíos y reembolsos al backend de Trusteed, con reintento y backoff automáticos.
-- Verificación del token del agente: valida la identidad del agente en cada solicitud de checkout.
-- Puerta de aprobación (HITL): cuando salta la regla R043 del backend, el pedido queda retenido a la espera de aprobación humana en vez de enviarse.
-- Recibos de confianza: cada compra que un agente hace por MCP a través de Trusteed genera un recibo firmado con Ed25519; las demás vías de compra se miden por separado.
-- Panel de administración: una SPA que muestra sesiones de agentes, ventas, reglas y estado de salud.
-- Registro de auditoría: cada interacción de un agente queda registrada con su identidad y el veredicto.
+**[Ver el screencast](https://youtu.be/VoVc5h3S7PU)**: instalación y configuración del módulo 1.3.16, unos 6 minutos. Algunos nombres de menú han cambiado desde entonces; sigue los pasos de abajo.
 
 ## Documentación
 
-- [Guía de instalación](docs/INSTALLATION_GUIDE_ES.md) ([EN](docs/INSTALLATION_GUIDE.md)): requisitos, instalación, conexión, verificación y resolución de problemas
-- [Guía de usuario](docs/USER_GUIDE_ES.md) ([EN](docs/USER_GUIDE.md)): uso diario del panel de administración y de las reglas de negocio
-- [Manual de referencia](docs/REFERENCE_MANUAL_ES.md) ([EN](docs/REFERENCE_MANUAL.md)): endpoints, rutas de configuración, comandos de consola y modelo de datos
+Las guías de abajo se escribieron para la 1.2; algunos nombres de menú difieren.
 
-## Compatibilidad
-
-| Versión de Magento | PHP | Estado |
-|-----------------|-----|--------|
-| Open Source 2.4.7 | 8.2, 8.3 | ✅ Compatible |
-| Open Source 2.4.8 | 8.2, 8.3 | ✅ Compatible |
-| Adobe Commerce 2.4.7 | 8.2, 8.3 | ✅ Compatible |
-| Adobe Commerce 2.4.8 | 8.2, 8.3 | ✅ Compatible |
+- [Guía de instalación](docs/INSTALLATION_GUIDE_ES.md) ([EN](docs/INSTALLATION_GUIDE.md)): requisitos, instalación, conexión, verificación y resolución de problemas.
+- [Guía de usuario](docs/USER_GUIDE_ES.md) ([EN](docs/USER_GUIDE.md)): uso diario del panel de administración y de las reglas de negocio.
+- [Manual de referencia](docs/REFERENCE_MANUAL_ES.md) ([EN](docs/REFERENCE_MANUAL.md)): endpoints, rutas de configuración, comandos CLI, modelo de datos.
+- [CHANGELOG.md](CHANGELOG.md): qué cambió en cada versión (en inglés).
 
 ## Requisitos
 
-- Magento Open Source o Adobe Commerce 2.4.7+
-- PHP 8.2 u 8.3
-- Una cuenta de Trusteed ([regístrate gratis en trusteed.xyz](https://trusteed.xyz))
+- Magento Open Source o Adobe Commerce 2.4.7 o posterior (según declara el módulo)
+- PHP 8.2 o posterior (la guía de instalación recoge PHP 8.2 y 8.3 con Magento 2.4.7 y 2.4.8)
+- Extensiones PHP `curl`, `json`, `openssl` y `sodium`
+- El cron de Magento en marcha: los pedidos se entregan a Trusteed desde una cola cada minuto
+- Una cuenta de Trusteed, que se crea al conectar la tienda
 
 ## Instalación
 
 ### Vía Composer (desde GitHub, aún no publicado en Packagist)
 
-Este paquete **todavía no está publicado en Packagist**, así que Composer no puede
-resolverlo solo por su nombre. Añade primero el repositorio al `composer.json` de tu
-proyecto Magento:
+Este paquete **todavía no está publicado en Packagist**, así que Composer no puede resolverlo solo por el nombre. Primero añade el repositorio al `composer.json` de tu proyecto Magento:
 
 ```json
 {
@@ -87,7 +104,7 @@ proyecto Magento:
 Después instálalo:
 
 ```bash
-composer require trusteed/agentic-commerce-magento:^1.2
+composer require trusteed/agentic-commerce-magento:^1.3
 bin/magento module:enable Trusteed_AgenticCommerce
 bin/magento setup:upgrade
 bin/magento setup:di:compile
@@ -96,132 +113,92 @@ bin/magento cache:flush
 
 ### Carga manual
 
-1. **Descarga el `.zip` instalable** desde la
-   [**⬇ última GitHub Release**](https://github.com/Trusteedxyz/agentic-commerce-magento/releases/latest)
-   El fichero adjunto se llama `trusteed-agentic-commerce-magento-<versión>.zip`.
-   Todas las versiones publicadas están en la [página de Releases](https://github.com/Trusteedxyz/agentic-commerce-magento/releases).
-2. Descomprime en `app/code/Trusteed/AgenticCommerce/`
-3. Ejecuta los comandos `bin/magento` anteriores desde la raíz de tu Magento
+1. **Descarga el `.zip` instalable** desde la [**⬇ última release de GitHub**](https://github.com/Trusteedxyz/agentic-commerce-magento/releases/latest). El archivo adjunto se llama `trusteed-agentic-commerce-magento-<versión>.zip`. Todas las versiones publicadas están en la [página de Releases](https://github.com/Trusteedxyz/agentic-commerce-magento/releases).
+2. Extrae en `app/code/Trusteed/AgenticCommerce/`
+3. Ejecuta los comandos `bin/magento` de arriba desde la raíz de tu Magento
 
-## Configuración
+## Actualización
 
-1. Inicia sesión en tu **Panel de Administración** de Magento
-2. Ve a **Trusteed → Configuración** (el asistente de configuración)
-3. Haz clic en **Conectar con Trusteed →** y autoriza tu tienda en la ventana emergente que se abre
-4. Selecciona las vistas de tienda que quieres exponer a los agentes de IA
-5. Haz clic en **Guardar**
+```bash
+composer update trusteed/agentic-commerce-magento
+bin/magento setup:upgrade
+bin/magento setup:di:compile
+bin/magento cache:flush
+```
+
+**Si vienes de la 1.3.20 o anterior, `bin/magento setup:upgrade` es obligatorio.** Añade una columna a la tabla de pedidos y recorta los permisos de la integración «Trusteed» (solo catálogo, stock y ajustes de tienda; su token no se toca).
+
+## Conecta tu tienda
+
+1. En el admin de Magento, abre **Trusteed → Connect your store**.
+2. Haz clic en **Connect with Trusteed →** y autoriza tu tienda en la ventana emergente.
+3. Selecciona las vistas de tienda que quieres exponer a los agentes de IA y haz clic en **Save Configuration**.
+4. Ve a **Trusteed → Home** y haz clic en **Activate my protection**. Sin este paso no hay clave para firmar tus recibos.
+5. Opcional: en **Tiendas → Configuración → Trusteed → Agentic Commerce → Store policy pages**, elige tus páginas de condiciones, privacidad y devoluciones. Trusteed solo recibe la dirección de cada página que elijas.
+6. Abre **Trusteed → My rules** y enciende las reglas que quieras.
+
+Si la conexión no terminó, el admin muestra un aviso: tus reglas no se aplican hasta que termine.
 
 ### Ajustes avanzados
 
-Navega a **Stores → Configuration → Trusteed → Agentic Commerce**:
+**Tiendas → Configuración → Trusteed → Agentic Commerce → API Connection** contiene los datos de conexión que el módulo rellena al conectar: URL base de la API, ID de comercio, token de integración y secreto de webhook (ambos cifrados), versión del secreto de webhook e ID de conexión. También hay una «Legacy internal key» opcional: no hace falta, porque el módulo firma sus llamadas internas con una clave derivada de tu conexión; se conserva solo como respaldo para tiendas que ya la tenían. Deja «Enable Phase B» desactivado: está reservado.
 
-**API Connection** (`trusteed_general/general`):
-
-| Ajuste | Descripción |
-|---------|-------------|
-| API Base URL | Endpoint del backend de Trusteed, p. ej. `https://api.trusteed.xyz` |
-| Merchant ID | Tu identificador de comercio |
-| Integration Token | Cifrado. Autentica esta tienda contra la API de Trusteed |
-| Webhook Secret | Cifrado. Verifica las firmas de los webhooks entrantes |
-| Internal HMAC Secret | Cifrado. Firma las llamadas internas de heartbeat y administración (cabeceras `X-Trusteed-Connection-Id`, `X-Trusteed-Timestamp` y `X-Trusteed-Signature`, HMAC-SHA256); lo provisiona el equipo de operaciones de Trusteed |
-| Webhook Secret Version | Increméntalo al rotar el secreto de webhooks |
-| Connection ID | Lo emite Trusteed al conectar la tienda; identifica esta tienda en la entrega de webhooks |
-
-**Features** (`trusteed_general/features`):
-
-| Ajuste | Descripción |
-|---------|-------------|
-| Enable WebMCP Bridge | Inyecta el bridge JavaScript del storefront. Se desactiva solo en temas Hyvä y PWA Studio |
-| Enable Phase B (Embedded SPA) | Reservado para una versión futura. Déjalo apagado salvo que te lo indique el soporte de Trusteed |
-
-El comportamiento del enforcement (incluida la puerta de aprobación humana R043) no se configura aquí:
-lo determinan las reglas que defines en **Trusteed → Mis Reglas** y el snapshot firmado de reglas que
-sirve el backend. Los tokens de agente se aceptan con una antigüedad máxima de 330 segundos (más una
-tolerancia de 30 segundos sobre `exp`); esta ventana es fija en el conector, no es un ajuste.
+El módulo acepta un token de agente como máximo 300 segundos desde su emisión; un margen de 30 segundos absorbe las diferencias de reloj en las horas de caducidad y de emisión. Cada token solo puede usarse una vez. Esta ventana es fija en el conector; no es un ajuste.
 
 ## Páginas de administración
 
 Tras la instalación aparece un menú **Trusteed** en la barra lateral del admin de Magento:
 
-| Página | Ruta | Descripción |
-|------|------|-------------|
-| Inicio | `trusteed/dashboard` | Vista general de las sesiones y la actividad de los agentes |
-| ¿Cómo va mi tienda? | `trusteed/health` | Salud de la conexión y puntuación de confianza |
-| Mis ventas | `trusteed/ventas` | Pedidos originados por agentes y sus recibos de confianza |
-| A quién le vendo | `trusteed/agentes` | Identidades de agente que ha visto tu tienda |
-| Mis Reglas | `trusteed/reglas` | Reglas de negocio que se aplican en el checkout |
-| Métodos de pago | `trusteed/pagos` | Rails de pago que reporta Trusteed |
-| Seguridad | `trusteed/seguridad` | Registro de auditoría y alertas de anomalías |
-| Ajustes | `trusteed/ajustes` | Configuración del módulo |
-| Configuración | `trusteed/setup/wizard` | Asistente de configuración (conectar o reconectar la tienda) |
+| Página | Descripción |
+|--------|-------------|
+| Home | Resumen de la actividad de agentes y botón **Activate my protection** |
+| My sales | Pedidos, recibos firmados (AI Sales), claves, registro de auditoría y compras pendientes de aprobación |
+| Agents | Agentes vistos por tu tienda y compras de invitado |
+| My rules | Reglas de negocio aplicadas en el checkout y hasta dónde llega un agente |
+| Payment methods | Métodos de pago comunicados por Trusteed |
+| Trust | Puntuación de confianza, siguiente paso y pestaña **Can AI agents buy here?** |
+| Settings | Herramientas que sirve tu tienda, agencias con acceso, checkout y WebMCP |
+| Connect your store | Conectar o reconectar la tienda |
+
+## Qué envía el módulo a Trusteed
+
+- En cada checkout, antes de que Magento cree el pedido (compradores y agentes): importe total del carrito y moneda, líneas (ID de producto, SKU, cantidad, precio unitario), categorías, códigos de cupón, país de facturación y de envío, código del método de pago y nivel de stock, para que tus reglas puedan decidir. Ni nombre, ni correo, ni dirección postal.
+- Cambios de estado de los pedidos (número de pedido, importe total, estado y fase; en pedidos de agente, el agente y el canal). El correo del cliente no se envía.
+- Envíos y reembolsos.
+- Pagos fallidos y cupones rechazados, para las reglas de abuso. No se envían números de tarjeta.
+- Las direcciones de las páginas de políticas que elijas, si eliges alguna.
+- Un latido que informa del retraso de la cola de pedidos y, cada hora, un informe de qué señales de carrito aporta tu instalación.
+- Mediante la integración «Trusteed» que autorizas, Trusteed lee tu catálogo, tu stock y los ajustes de la tienda.
+- Un aviso cuando el módulo se instala (versiones de Magento y del módulo) o se desinstala, y los mensajes de soporte que envías desde el panel.
+
+## Línea de comandos
+
+| Comando | Qué hace |
+|---------|----------|
+| `bin/magento trusteed:check-webserver` | Comprueba que tu servidor web sirve bien `/.well-known/mcp.json` |
+| `bin/magento trusteed:webhook:status` | Muestra la cola de entrega de pedidos |
 
 ## Desinstalación
 
 ```bash
-bin/magento module:disable Trusteed_AgenticCommerce
-bin/magento setup:upgrade
-composer remove trusteed/agentic-commerce-magento
+bin/magento module:uninstall Trusteed_AgenticCommerce
 ```
 
-Para eliminar las tablas de base de datos:
+Esto además avisa a Trusteed, y tu tienda sale del directorio público. Borra también la integración «Trusteed» en System → Integrations para revocar su acceso. Borrar los ficheros a mano, o `module:disable` más `composer remove`, no puede enviar ese aviso.
 
-```bash
-bin/magento setup:db-declaration:generate-whitelist --module-name=Trusteed_AgenticCommerce
-# Then manually drop: trusteed_webhook_outbox
-# And columns on sales_order: trusteed_receipt_uri, trusteed_receipt_status
-```
+Para eliminar también los datos del módulo, borra la tabla `trusteed_webhook_outbox`, las columnas `trusteed_receipt_uri`, `trusteed_receipt_status` y `trusteed_browser_signature` de `sales_order` y el atributo de producto y categoría `is_agentic_visible`.
 
-## El panel de preparación agéntica
+## Can AI agents buy here?
 
-**¿Me encuentran los agentes?** es una página dentro de tu panel de
-administración que responde a una sola pregunta: cuando un agente de compra con
-IA visita tu tienda, ¿se encuentra lo que tú crees que se encuentra?
-
-Nunca enseña una nota única. Tres columnas, sin promediar, porque responden a
-preguntas distintas y pueden contradecirse con toda legitimidad:
+Esta pestaña dentro de **Trust** responde a una pregunta: cuando un agente de compra con IA visita tu tienda, ¿recibe lo que tú crees que recibe? Nunca muestra una nota única. Tres columnas, nunca promediadas, porque responden a preguntas distintas y pueden discrepar con razón:
 
 | Columna | Qué es |
-| --- | --- |
-| **Lo que dice un tercero** | El veredicto de un escáner externo, citado tal cual y nunca convertido a una escala nuestra |
-| **¿Coincide lo que dices con lo que haces?** | 16 comprobaciones que contrastan lo que tu tienda **anuncia** con lo que **responde de verdad**. Esta es la parte que ningún escáner externo puede hacer: necesita tus credenciales |
-| **Lo que hemos visto pasar** | Tráfico agéntico real en la ventana elegida: qué agentes llegaron, qué herramientas usaron, hasta dónde llegaron y dónde fallaron |
+|---------|--------|
+| **Lo que dicen otros** | El veredicto de un escáner externo, citado tal cual y nunca convertido a una escala nuestra |
+| **Lo que prometes frente a lo que haces** | Comprobaciones que contrastan lo que tu tienda *anuncia* con lo que *responde de verdad*. Es lo que ningún escáner externo puede hacer: necesita tu tienda conectada |
+| **Lo que hemos visto** | Tráfico real de agentes en la ventana elegida: qué agentes llegaron, qué herramientas usaron, hasta dónde llegaron y dónde fallaron |
 
-Una comprobación que no se ha podido hacer se informa como **sin comprobar**,
-con el motivo. Nunca se descarta en silencio ni se cuenta como aprobado.
-
-### Qué mira cada comprobación
-
-| Comprobación | Qué detecta |
-| --- | --- |
-| C1 | Anuncias herramientas que tu tienda no sirve |
-| C2 | Anuncias un protocolo de compra cuyo endpoint no responde |
-| C3 | El precio del catálogo no es el que se cobra |
-| C4 | Se anuncia disponible lo que no lo está |
-| C5 | Tu política de devoluciones dice cosas distintas según dónde se mire |
-| C6 | Anuncias como disponible algo que está apagado |
-| C7 | Reglas activadas que no pueden actuar por falta de datos |
-| C8 | Tus reglas observan pero no bloquean |
-| C9 | La forma de identificarse que anuncias no funciona |
-| C10 | Un agente puede comprar cualquier importe sin tu confirmación |
-| C11 | El punto de venta usa reglas caducadas |
-| C12 | Operaciones sin comprobante firmado |
-| C13 | Direcciones anunciadas que no funcionan |
-| C14 | Los agentes ven datos desfasados de tu tienda |
-| C15 | Credenciales de identidad a punto de caducar |
-| C16 | El plazo de entrega que prometes no es el que cumples |
-
-Algunas comprobaciones necesitan algo más que tu configuración para ejecutarse, y
-la página lo dice en vez de dejar un hueco:
-
-- C3, C4, C5 y C14 necesitan tu tienda conectada. Comparan contra tu catálogo
-  real, y sin credenciales no hay con qué comparar.
-- C16 necesita pedidos entregados. Compara lo que prometes con lo que has
-  cumplido de verdad, y eso no se puede sin historial.
-- Esta vez no había nada que comparar: por ejemplo, C12 no tiene nada que
-  mirar hasta que un agente haya completado una compra, y eso no es un suspenso.
-
-Las comprobaciones se ejecutan una vez al día y la página enseña el resultado
-**con su fecha**, para que nadie tome por actual el veredicto de ayer.
+Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con el motivo. Nunca se descarta en silencio ni cuenta como aprobada. Algunas comprobaciones necesitan tu tienda conectada, pedidos entregados o una compra de agente ya hecha; la página lo dice en lugar de dejar un hueco. El análisis externo se solicita una vez al día y cada resultado muestra su fecha. El detalle de cada comprobación está en la [Guía de usuario](docs/USER_GUIDE_ES.md).
 
 ## Registro de cambios
 
@@ -237,7 +214,7 @@ Las comprobaciones se ejecutan una vez al día y la página enseña el resultado
 - Añadido: cuando un agente de navegador firma su navegación con Web Bot Auth pero no la petición final que hace el pedido, la firma verificada se recuerda 30 minutos en la sesión del servidor de tu tienda, ligada al mismo carrito. Cada pedido guarda un breve rastro de la comprobación de la firma en una columna nueva `trusteed_browser_signature`; ejecuta `bin/magento setup:upgrade` tras actualizar.
 - Seguridad: solo se recuerda una firma verificada y nada de lo que envía el navegador puede crearla.
 - Añadido: nueva pestaña «Agencias con acceso» en Ajustes del panel: ves qué agencias pueden consultar los datos de tu tienda, cuándo accedió cada una por última vez y su registro de accesos. Puedes confirmar un acceso pendiente o retirarlo cuando quieras.
-- Añadido: «Ventas por agente»: las ventas que hicieron agentes en los últimos 30 días, por agente y por canal. Aparece cuando Trusteed tiene los datos.
+- Añadido: «Sales by agent»: pedidos de agentes confirmados en los últimos 30 días, por agente y por canal. Aparece cuando Trusteed tiene los datos.
 - Añadido: un selector del peldaño de confianza de tus reglas para agentes y la opción de bloquear o permitir un agente concreto.
 - Cambiado: los importes de las reglas se muestran en la moneda de la tienda y no en céntimos, y el aviso de campo obligatorio sale solo si el campo falta.
 - Cambiado: cuando una cifra no se puede medir, el panel dice «no medido» en lugar de mostrar un 0.
@@ -249,9 +226,11 @@ Las comprobaciones se ejecutan una vez al día y la página enseña el resultado
 
 El historial completo de todas las versiones está en [CHANGELOG.md](CHANGELOG.md) (en inglés).
 
+
 ## Soporte
 
-- Correo de soporte: support@trusteed.xyz
+- Correo: support@trusteed.xyz
+- El botón de soporte dentro del panel de Trusteed
 - Issues de GitHub: [github.com/Trusteedxyz/agentic-commerce-magento/issues](https://github.com/Trusteedxyz/agentic-commerce-magento/issues)
 
 ## Licencia
