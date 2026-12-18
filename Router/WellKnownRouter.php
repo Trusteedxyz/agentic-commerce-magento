@@ -8,11 +8,12 @@ use Magento\Framework\App\ActionFactory;
 use Magento\Framework\App\ActionInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\RouterInterface;
+use Trusteed\AgenticCommerce\Controller\Wellknown\LlmsTxt;
 use Trusteed\AgenticCommerce\Controller\Wellknown\McpManifest;
 use Trusteed\AgenticCommerce\Controller\Wellknown\UcpProfile;
 
 /**
- * Custom router matching /.well-known/mcp.json and /.well-known/ucp.
+ * Custom router matching /.well-known/mcp.json, /.well-known/ucp and /llms.txt.
  *
  * Serves the identical signed manifest payload regardless of which
  * configured store-view domain receives the request (clarification Q1).
@@ -32,6 +33,7 @@ class WellKnownRouter implements RouterInterface
     private const ROUTES = [
         self::WELL_KNOWN_PATH => McpManifest::class,
         self::UCP_PROFILE_PATH => UcpProfile::class,
+        '/llms.txt' => LlmsTxt::class,
     ];
 
     public function __construct(
