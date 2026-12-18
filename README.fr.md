@@ -65,7 +65,7 @@ Dans **Boutiques → Configuration → Trusteed → Agentic Commerce → Feature
 |---------|---------------|------------|
 | Browser agent signature (Web Bot Auth) | Vérifie la signature des agents de navigateur (RFC 9421). *Observe* vérifie et journalise ; *Enforce* traite en plus la commande comme passée par cet agent vérifié. | Observe |
 | WebMCP checkout tools | Permet à un agent de navigateur de lire et remplir le checkout. Il ne passe jamais la commande : c'est l'acheteur qui confirme. | Désactivé |
-| Enable WebMCP Bridge | Ajoute le script passerelle dans la boutique : un agent de navigateur peut chercher dans le catalogue et gérer un panier invité. Ce panier est indépendant de celui de la boutique : l'acheteur doit ajouter ou vérifier les articles dans la boutique avant de payer. Il ne passe jamais la commande : l'acheteur confirme dans le checkout de la boutique. Désactivé automatiquement sur les thèmes Hyvä et PWA Studio. | Désactivé |
+| Enable WebMCP Bridge | Ajoute le script passerelle dans la boutique : un agent de navigateur peut chercher dans le catalogue et gérer un panier invité. Ce panier est indépendant de celui de la boutique : l'acheteur doit ajouter ou vérifier les articles dans la boutique avant de payer. Il ne passe jamais la commande : l'acheteur confirme dans le checkout de la boutique. L'API REST publique propre à Magento (`/V1/guest-carts/…`) existe avec ou sans ce module et il ne la modifie pas. Désactivé automatiquement sur les thèmes Hyvä et PWA Studio : le correctif n'écrit que la valeur de la portée par défaut, à l'installation ou à l'enregistrement de l'assistant, et un `1` enregistré au niveau du site web la remplace. Limites : les produits avec options (configurables) ne peuvent pas être ajoutés (Magento répond 400) ; `search` nécessite GraphQL activé ; les outils ne sont enregistrés que si le navigateur expose `toolManager` ou `navigator.modelContext` ; ce n'est pas la passerelle commune 0.3.x (pas d'outils réseau, pas de skill de guide d'achat) ; boutique connectée, le `/llms.txt` du module masque une page CMS ou une réécriture d'URL à ce chemin. | Désactivé |
 
 ## Guide vidéo
 
@@ -129,7 +129,9 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
-Après la mise à jour, exécutez `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush`. En mode développeur, supprimez d'abord `generated/code/Trusteed/AgenticCommerce` (l'intercepteur généré du routeur a changé).
+Après la mise à jour, exécutez `bin/magento setup:upgrade && bin/magento setup:di:compile`, puis `bin/magento cache:flush`. En mode production, exécutez aussi `bin/magento setup:static-content:deploy -f` avant `cache:flush` ; sans cela, l'ancien script passerelle (0.2.0, qui pouvait passer des commandes sans confirmation de l'acheteur) reste dans `pub/static`. En mode développeur, supprimez d'abord `generated/code/Trusteed/AgenticCommerce` (l'intercepteur généré du routeur a changé).
+
+Si vous aviez activé « Enable WebMCP Bridge » dans une version antérieure (alors sans effet), la passerelle se met à fonctionner après cette mise à jour : vérifiez le réglage.
 
 **Si vous venez de la 1.3.20 ou d'une version antérieure, `bin/magento setup:upgrade` est obligatoire.** Il ajoute une colonne à la table des commandes et réduit les permissions de l'intégration « Trusteed » (catalogue, stock et réglages de la boutique uniquement ; son jeton n'est pas touché).
 

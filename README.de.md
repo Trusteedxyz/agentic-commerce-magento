@@ -65,7 +65,7 @@ Unter **Stores → Configuration → Trusteed → Agentic Commerce → Features*
 |-------------|-----------------|----------|
 | Browser agent signature (Web Bot Auth) | Prüft die Signatur von Browser-Agenten (RFC 9421). *Observe* prüft und protokolliert; *Enforce* behandelt die Bestellung zusätzlich als von diesem verifizierten Agenten aufgegeben. | Observe |
 | WebMCP checkout tools | Erlaubt einem Browser-Agenten, den Checkout zu lesen und auszufüllen. Er gibt die Bestellung nie auf: Der Käufer bestätigt. | Aus |
-| Enable WebMCP Bridge | Fügt das Bridge-Skript im Shop hinzu: Ein Browser-Agent kann den Katalog durchsuchen und einen Gast-Warenkorb verwalten. Dieser Warenkorb ist unabhängig vom Warenkorb des Shops: Der Käufer muss die Artikel im Shop hinzufügen oder prüfen, bevor er bezahlt. Er gibt die Bestellung nie auf: Der Käufer bestätigt im Shop-Checkout. Bei Hyvä- und PWA-Studio-Themes automatisch deaktiviert. | Aus |
+| Enable WebMCP Bridge | Fügt das Bridge-Skript im Shop hinzu: Ein Browser-Agent kann den Katalog durchsuchen und einen Gast-Warenkorb verwalten. Dieser Warenkorb ist unabhängig vom Warenkorb des Shops: Der Käufer muss die Artikel im Shop hinzufügen oder prüfen, bevor er bezahlt. Er gibt die Bestellung nie auf: Der Käufer bestätigt im Shop-Checkout. Magentos eigene öffentliche REST-API (`/V1/guest-carts/…`) gibt es mit oder ohne dieses Modul, und es ändert sie nicht. Bei Hyvä- und PWA-Studio-Themes automatisch deaktiviert: Der Patch schreibt nur den Wert im Standard-Scope, bei der Installation oder beim Speichern des Assistenten, und eine auf Website-Ebene gespeicherte `1` überschreibt ihn. Grenzen: Produkte mit Optionen (konfigurierbare) lassen sich nicht hinzufügen (Magento antwortet 400); `search` braucht aktiviertes GraphQL; Tools werden nur registriert, wenn der Browser `toolManager` oder `navigator.modelContext` bereitstellt; es ist nicht die gemeinsame Bridge 0.3.x (keine Netzwerk-Tools, kein Skill für die Kaufberatung); bei verbundenem Shop überdeckt die `/llms.txt` des Moduls eine CMS-Seite oder URL-Umschreibung mit diesem Pfad. | Aus |
 
 ## Video-Anleitung
 
@@ -129,7 +129,9 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
-Führen Sie nach dem Update `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush` aus. Im Entwicklermodus löschen Sie vorher `generated/code/Trusteed/AgenticCommerce` (der generierte Interceptor des Routers hat sich geändert).
+Führen Sie nach dem Update `bin/magento setup:upgrade && bin/magento setup:di:compile` und danach `bin/magento cache:flush` aus. Im Produktionsmodus führen Sie vor `cache:flush` zusätzlich `bin/magento setup:static-content:deploy -f` aus; ohne das bleibt das alte Bridge-Skript (0.2.0, das Bestellungen ohne Bestätigung des Käufers aufgeben konnte) in `pub/static`. Im Entwicklermodus löschen Sie vorher `generated/code/Trusteed/AgenticCommerce` (der generierte Interceptor des Routers hat sich geändert).
+
+Haben Sie „Enable WebMCP Bridge“ in einer früheren Version aktiviert (damals wirkungslos), beginnt die Bridge nach diesem Update zu arbeiten: Prüfen Sie die Einstellung.
 
 **Wenn Sie von 1.3.20 oder früher kommen, ist `bin/magento setup:upgrade` erforderlich.** Es fügt der Bestelltabelle eine Spalte hinzu und kürzt die Berechtigungen der Integration „Trusteed“ (nur Katalog, Bestand und Shop-Einstellungen; ihr Token bleibt unberührt).
 

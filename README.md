@@ -67,7 +67,7 @@ In **Stores → Configuration → Trusteed → Agentic Commerce → Features**:
 |---------|--------------|---------|
 | Browser agent signature (Web Bot Auth) | Verifies the signature of browser agents (RFC 9421). *Observe* verifies and logs; *Enforce* also treats the order as placed by that verified agent. | Observe |
 | WebMCP checkout tools | Lets a browser agent read and fill in the checkout. It never places the order: the shopper confirms. | Off |
-| Enable WebMCP Bridge | Adds the storefront bridge script: a browser agent can search the catalogue and manage a guest cart. That cart is independent of the store's cart: the shopper must add or review the items in the store before paying. It never places the order: the shopper confirms in the store checkout. Switched off automatically on Hyvä and PWA Studio themes. | Off |
+| Enable WebMCP Bridge | Adds the storefront bridge script: a browser agent can search the catalogue and manage a guest cart. That cart is independent of the store's cart: the shopper must add or review the items in the store before paying. It never places the order: the shopper confirms in the store checkout. Magento's own public REST API (`/V1/guest-carts/…`) exists with or without this module and is not changed by it. Switched off automatically on Hyvä and PWA Studio themes: the patch only writes the default-scope value, on install or when the setup wizard is saved, and a `1` saved at website level overrides it. Limits: products with options (configurable) cannot be added (Magento answers 400); `search` needs GraphQL enabled; tools are registered only if the browser exposes `toolManager` or `navigator.modelContext`; this is not the common 0.3.x bridge (no network tools, no purchase-guide skill); with the store connected, the module's `/llms.txt` covers a CMS page or URL rewrite at that path. | Off |
 
 ## Video guide
 
@@ -131,7 +131,9 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
-After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile`, then `bin/magento cache:flush`. In production mode also run `bin/magento setup:static-content:deploy -f` before `cache:flush`; without it the old bridge script (0.2.0, which could place orders without buyer confirmation) stays in `pub/static`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+
+If you had switched "Enable WebMCP Bridge" on in an earlier version (when it did nothing), the bridge starts working after this update: check the setting.
 
 **Coming from 1.3.20 or earlier, `bin/magento setup:upgrade` is required.** It adds a column to the order table and trims the permissions of the "Trusteed" integration (catalogue, stock and store settings only; its token is not touched).
 

@@ -12,14 +12,21 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 ### Fixed
 - WebMCP bridge: `search` no longer fails with HTTP 401 for guests. It queried `/V1/products`, which needs a Magento ACL permission; it now uses the anonymous GraphQL `products(search:)` query, so GraphQL must be enabled in the store. Prices now carry the store's currency instead of a fixed USD. No permission was opened and no ACL was added.
 - The cart the agent builds through the WebMCP bridge is a separate guest cart created over the REST API. It is independent of the cart of the store session shown at `/checkout/`: the shopper must add or review the items in the store before paying. The bridge's `checkout` answer says so.
-- Fixed: the WebMCP bridge was never added to storefront pages (the layout block had no parent container). It is still off by default; switch it on under Trusteed settings.
+- The WebMCP bridge was never added to storefront pages (the layout block had no parent container). It is still off by default; switch it on under Trusteed settings. If you had switched "Enable WebMCP Bridge" on in an earlier version (when it did nothing), the bridge starts working after this update: check the setting.
 
 ### Added
 - WebMCP bridge: `search`, `addToCart`, `getCart`, `clearCart`, `estimateShipping` and `getPaymentMethods` are now also registered as tools in `window.toolManager` (when the browser exposes it) or `navigator.modelContext`. `checkout` is not registered.
 - `/llms.txt` is now served by the module: a short text file with the store name and links to `/.well-known/mcp.json` and `/.well-known/ucp`, plus a WebMCP line only when the bridge is on. While the store is not connected the module does not answer it, and a physical `pub/llms.txt` takes precedence over the module's. The store name comes from Stores > Configuration > General > Store Information, then the store view name, then the store URL; the response carries `X-Content-Type-Options: nosniff`.
 
 ### Changed
-- After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+- After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile`, then `bin/magento cache:flush`. In production mode also run `bin/magento setup:static-content:deploy -f` before `cache:flush`; without it the old bridge script (0.2.0, which could place orders without buyer confirmation) stays in `pub/static`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+
+### Known limitations
+- WebMCP bridge: products with options (configurable) cannot be added (Magento answers 400); the bridge cart is independent of the store's (see Fixed); `search` needs GraphQL enabled; tools are registered only if the browser exposes `toolManager` or `navigator.modelContext`.
+- The Magento bridge is not the common 0.3.x bridge: no network tools and no purchase-guide skill.
+- With the store connected, the module's `/llms.txt` covers a CMS page or URL rewrite at that path; a physical `pub/llms.txt` takes precedence (see Added).
+- "Switched off automatically" on Hyvä and PWA Studio only writes the default-scope value, on install or when the setup wizard is saved; a `1` saved at website level overrides it.
+- Magento's own public REST API (`/V1/guest-carts/…`) exists with or without this module and is not changed by it.
 
 ### Correction
 - The `/.well-known/ucp` line of 1.3.19 (HTTP 200 from your domain, no redirect) describes the normal case only. The module fetches the UCP profile Trusteed generates for your store and relays it with HTTP 200 (cached 5 minutes; a copy up to 24 hours old is served if Trusteed does not answer). If Trusteed does not answer or does not return a valid profile, and no copy exists, it redirects (302) to Trusteed instead. From 1.3.19 to 1.3.23 it works the same way. The READMEs no longer say that `mcp.json` "tells agents how to reach your store": it publishes the store's identity and capabilities and lists no endpoints yet.
