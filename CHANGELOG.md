@@ -7,14 +7,15 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 ## [Unreleased]
 
 ### Security
-- The WebMCP bridge script (`webmcp-bridge.min.js`, now bridge 0.2.1) no longer places orders. In 0.2.0 `window.WebMCP.checkout` posted to Magento's `payment-information` endpoint, which creates the order at once with no confirmation by the shopper. `checkout` is now a stub that makes no request and answers `requires_buyer_confirmation` with the store checkout URL, as the WooCommerce and PrestaShop bridges do. The same 0.2.0 script shipped in 1.3.23 and earlier. It only runs when "Enable WebMCP Bridge" is on. Rules still apply to any order placed through Magento's REST API by other means.
+- The WebMCP bridge script (`webmcp-bridge.min.js`, now bridge 0.2.1) no longer places orders. In 0.2.0 `window.WebMCP.checkout` posted to Magento's `payment-information` endpoint, which creates the order at once with no confirmation by the shopper. `checkout` is now a stub that makes no request and answers `requires_buyer_confirmation` with the store checkout URL, as the WooCommerce and PrestaShop bridges do. The same 0.2.0 script is in 1.3.23 and earlier, but in those versions it was never printed on storefront pages (see Fixed); the checkout method could only be reached through the bridge once it is printed. It only runs when "Enable WebMCP Bridge" is on. Rules still apply to any order placed through Magento's REST API by other means.
 
 ### Fixed
 - WebMCP bridge: `search` no longer fails with HTTP 401 for guests. It queried `/V1/products`, which needs a Magento ACL permission; it now uses the anonymous GraphQL `products(search:)` query, so GraphQL must be enabled in the store. Prices now carry the store's currency instead of a fixed USD. No permission was opened and no ACL was added.
+- The cart the agent builds through the WebMCP bridge is a separate guest cart created over the REST API. It is independent of the cart of the store session shown at `/checkout/`: the shopper must add or review the items in the store before paying. The bridge's `checkout` answer says so.
 - Fixed: the WebMCP bridge was never added to storefront pages (the layout block had no parent container). It is still off by default; switch it on under Trusteed settings.
 
 ### Added
-- WebMCP bridge: `search`, `addToCart`, `getCart`, `clearCart`, `estimateShipping` and `getPaymentMethods` are now also registered as tools in `window.toolManager` (when the browser exposes it) or `navigator.modelContext`. `checkout` is not registered. The French, German and Spanish README rows were updated without native review.
+- WebMCP bridge: `search`, `addToCart`, `getCart`, `clearCart`, `estimateShipping` and `getPaymentMethods` are now also registered as tools in `window.toolManager` (when the browser exposes it) or `navigator.modelContext`. `checkout` is not registered.
 - `/llms.txt` is now served by the module: a short text file with the store name and links to `/.well-known/mcp.json` and `/.well-known/ucp`, plus a WebMCP line only when the bridge is on. While the store is not connected the module does not answer it, and a physical `pub/llms.txt` takes precedence over the module's. The store name comes from Stores > Configuration > General > Store Information, then the store view name, then the store URL; the response carries `X-Content-Type-Options: nosniff`.
 
 ### Changed

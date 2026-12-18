@@ -67,7 +67,7 @@ In **Stores → Configuration → Trusteed → Agentic Commerce → Features**:
 |---------|--------------|---------|
 | Browser agent signature (Web Bot Auth) | Verifies the signature of browser agents (RFC 9421). *Observe* verifies and logs; *Enforce* also treats the order as placed by that verified agent. | Observe |
 | WebMCP checkout tools | Lets a browser agent read and fill in the checkout. It never places the order: the shopper confirms. | Off |
-| Enable WebMCP Bridge | Adds the storefront bridge script: a browser agent can search the catalogue and manage a guest cart. It never places the order: the shopper confirms in the store checkout. Switched off automatically on Hyvä and PWA Studio themes. | Off |
+| Enable WebMCP Bridge | Adds the storefront bridge script: a browser agent can search the catalogue and manage a guest cart. That cart is independent of the store's cart: the shopper must add or review the items in the store before paying. It never places the order: the shopper confirms in the store checkout. Switched off automatically on Hyvä and PWA Studio themes. | Off |
 
 ## Video guide
 

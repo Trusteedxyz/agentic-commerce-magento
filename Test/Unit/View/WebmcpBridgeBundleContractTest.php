@@ -17,6 +17,8 @@ final class WebmcpBridgeBundleContractTest extends TestCase
     public function testBundleNeverReferencesPaymentInformation(): void
     {
         self::assertSame(0, substr_count($this->bundle(), 'payment-information'));
+        self::assertSame(0, substr_count($this->bundle(), 'shipping-information'));
+        self::assertSame(0, substr_count($this->bundle(), '/order'));
     }
 
     public function testBundleIsVersion021AndSearchesByGraphqlNotRestProducts(): void
@@ -26,5 +28,6 @@ final class WebmcpBridgeBundleContractTest extends TestCase
         self::assertStringContainsString('/graphql', $js);
         self::assertStringNotContainsString('/V1/products', $js);
         self::assertStringContainsString('requires_buyer_confirmation', $js);
+        self::assertStringContainsString("independent of the store's cart", $js);
     }
 }

@@ -65,7 +65,7 @@ En **Tiendas → Configuración → Trusteed → Agentic Commerce → Features**
 |--------|----------|-------------|
 | Browser agent signature (Web Bot Auth) | Verifica la firma de los agentes de navegador (RFC 9421). *Observe* verifica y registra; *Enforce* además trata el pedido como hecho por ese agente verificado. | Observe |
 | WebMCP checkout tools | Permite a un agente de navegador leer y rellenar el checkout. Nunca hace el pedido: confirma el comprador. | Desactivado |
-| Enable WebMCP Bridge | Añade el script puente en la tienda: un agente de navegador puede buscar en el catálogo y gestionar un carrito de invitado. Nunca hace el pedido: confirma el comprador en el checkout de la tienda. Se desactiva solo en temas Hyvä y PWA Studio. | Desactivado |
+| Enable WebMCP Bridge | Añade el script puente en la tienda: un agente de navegador puede buscar en el catálogo y gestionar un carrito de invitado. Ese carrito es independiente del de la tienda: el comprador debe añadir o revisar los artículos en la tienda antes de pagar. Nunca hace el pedido: confirma el comprador en el checkout de la tienda. Se desactiva solo en temas Hyvä y PWA Studio. | Desactivado |
 
 ## Vídeo guía
 
