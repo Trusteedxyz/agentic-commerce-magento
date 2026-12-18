@@ -6,6 +6,15 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 
 ## [Unreleased]
 
+### Fixed
+- Fixed: the WebMCP bridge was never added to storefront pages (the layout block had no parent container). It is still off by default; switch it on under Trusteed settings.
+
+### Added
+- `/llms.txt` is now served by the module: a short text file with the store name and links to `/.well-known/mcp.json` and `/.well-known/ucp`, plus a WebMCP line only when the bridge is on. It returns 404 while the store is not connected.
+
+### Correction
+- The `/.well-known/ucp` line of 1.3.19 ("HTTP 200 from your domain, no redirect") describes the normal case only. The module fetches the UCP profile Trusteed generates for your store and relays it with HTTP 200 (cached 5 minutes; a copy up to 24 hours old is served if Trusteed does not answer). If Trusteed does not answer and no copy exists, it redirects (302) to Trusteed instead. In 1.3.22 and 1.3.23 the profile is obtained the same way. The READMEs no longer say that `mcp.json` "tells agents how to reach your store": it publishes the store's identity and capabilities and lists no endpoints yet.
+
 ### Documentation
 - The feature table in the READMEs no longer says that every order is checked against your rules. It now says what the module does: before Magento creates the order it asks Trusteed to check your rules, and an order a rule blocks is not created.
 

@@ -52,8 +52,9 @@ Eine Quittung ist ein signierter Eintrag darüber, was geschehen ist und was Ihr
 
 Nach der Verbindung veröffentlicht Ihr Shop auf der eigenen Domain:
 
-- `/.well-known/mcp.json`: ein signiertes Manifest, das Agenten mitteilt, wie sie Ihren Shop erreichen (ein Auffindungsdokument, nicht der MCP-Endpunkt selbst).
-- `/.well-known/ucp`: das UCP-Profil Ihres Shops.
+- `/.well-known/mcp.json`: ein signiertes Manifest mit Identität und Fähigkeiten Ihres Shops. Es listet noch keine Endpunkte auf und ist ein Auffindungsdokument, nicht der MCP-Endpunkt selbst.
+- `/.well-known/ucp`: das UCP-Profil Ihres Shops, von Trusteed erzeugt. Das Modul liefert es von Ihrer Domain aus weiter (HTTP 200, 5 Minuten im Cache); nur wenn Trusteed nicht antwortet und keine aktuelle Kopie vorliegt, leitet es (302) zu Trusteed um.
+- `/llms.txt`: ein kurzer Text, vom Modul ausgeliefert, der auf die beiden Dokumente oben verweist und WebMCP nur erwähnt, wenn Sie es aktiviert haben. Er liefert 404, solange der Shop nicht verbunden ist.
 - `/nlweb/products`: Ihr für Agenten sichtbarer Katalog als strukturierte Daten.
 
 ### Optional, für Browser-Agenten
