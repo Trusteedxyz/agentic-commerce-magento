@@ -66,9 +66,9 @@ En **Tiendas → Configuración → Trusteed → Agentic Commerce → Features**
 
 ## Vídeo guía
 
-[![Vídeo guía: instalar y configurar Trusteed para Magento 2](https://img.youtube.com/vi/VoVc5h3S7PU/maxresdefault.jpg)](https://youtu.be/VoVc5h3S7PU)
+[![Vídeo guía: instalar y configurar Trusteed para Magento 2](https://img.youtube.com/vi/nKYV0Pr96N8/maxresdefault.jpg)](https://youtu.be/nKYV0Pr96N8)
 
-**[Ver el screencast](https://youtu.be/VoVc5h3S7PU)**: instalación y configuración del módulo 1.3.16, unos 6 minutos. Algunos nombres de menú han cambiado desde entonces; sigue los pasos de abajo.
+**[Ver el screencast](https://youtu.be/nKYV0Pr96N8)**: instalación y configuración del módulo 1.3.16, unos 8 minutos. Algunos nombres de menú han cambiado desde entonces; sigue los pasos de abajo.
 
 ## Documentación
 
