@@ -232,11 +232,11 @@ The webhook queue status is shown on **Trusteed → Trust**.
 
 ### Enforcement system failure mode
 
-Controls what happens when the Trusteed API is temporarily unreachable:
+Controls what happens to agent orders when the Trusteed API is temporarily unreachable. A human checkout is never blocked by an outage. Default: `enforce`; the Setup Wizard does not write it and there is no field for it in the admin (see `trusteed/enforcement/failure_mode` in the Reference Manual).
 
 | Mode      | Behavior                                                                                                               |
 | --------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `observe` | If the API is down, all orders are allowed through. Violations are logged retroactively. Use in low-risk environments. |
+| `observe` | If the API is down, agent orders are allowed through and logged, except those blocked in any mode (rules with an invalid signature, or an order that presents an agent token when no rules copy is available). Use in low-risk environments. |
 | `enforce` | If the API is down, all agent orders are blocked. Use in high-value or regulated environments.                         |
 
 When the API is unreachable this module falls back to its bundled offline
@@ -323,7 +323,7 @@ Yes, like any customer. Rule **R017** (detect repeated discount searching) can b
 **Q: What happens to agent orders if Trusteed is down?**
 
 This depends on your **Enforcement failure mode** setting (see Settings). In
-`observe` mode, orders proceed normally. In `enforce` mode, agent orders are blocked
+`observe` mode, agent orders proceed and are logged. In `enforce` mode, agent orders are blocked
 until connectivity is restored.
 
 **Q: Can I limit which products agents can purchase?**

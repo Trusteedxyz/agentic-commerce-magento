@@ -102,13 +102,15 @@ Todas las rutas están en **Tiendas → Configuración → Trusteed → Agentic 
 | Página de privacidad   | `trusteed_general/policy_pages/privacy_page` | selección | Global | Página CMS con su política de privacidad; vacía = no se envía nada   |
 | Página de devoluciones | `trusteed_general/policy_pages/returns_page` | selección | Global | Página CMS con su política de devoluciones; vacía = no se envía nada |
 
-### Rutas de cumplimiento (configuradas programáticamente por el Asistente de Configuración)
+### Rutas de cumplimiento
 
 | Ruta de Configuración                  | Descripción                                                   |
 | -------------------------------------- | ------------------------------------------------------------- |
-| `trusteed/enforcement/failure_mode`    | `observe` o `enforce`                                         |
+| `trusteed/enforcement/failure_mode`    | `observe` o `enforce`; ausente = `enforce`                    |
 | `trusteed/enforcement/installation_id` | ID de instalación devuelto por la API de Trusteed al conectar |
 | `trusteed/enforcement/hmac_secret`     | Secreto HMAC para firmar `POST /v1/rules/evaluate`            |
+
+El Asistente de Configuración no escribe `failure_mode` y no tiene campo en el administrador: si falta, el módulo usa `enforce`. Para cambiarlo, ejecute `bin/magento config:set trusteed/enforcement/failure_mode observe` (o escriba esa ruta en `core_config_data`) y vacíe la caché de configuración.
 
 ---
 

@@ -102,13 +102,15 @@ All paths are under `Stores → Configuration → Trusteed → Agentic Commerce`
 | Privacy page | `trusteed_general/policy_pages/privacy_page` | select | Global | CMS page with your privacy policy; empty = nothing is sent |
 | Returns page | `trusteed_general/policy_pages/returns_page` | select | Global | CMS page with your returns policy; empty = nothing is sent |
 
-### Enforcement paths (set programmatically by Setup Wizard)
+### Enforcement paths
 
 | Config Path                            | Description                                         |
 | -------------------------------------- | --------------------------------------------------- |
-| `trusteed/enforcement/failure_mode`    | `observe` or `enforce`                              |
+| `trusteed/enforcement/failure_mode`    | `observe` or `enforce`; absent = `enforce`          |
 | `trusteed/enforcement/installation_id` | Installation ID returned by Trusteed API on connect |
 | `trusteed/enforcement/hmac_secret`     | HMAC secret for signing `POST /v1/rules/evaluate`   |
+
+The Setup Wizard does not write `failure_mode`, and it has no field in the admin: when it is absent the module uses `enforce`. To change it, run `bin/magento config:set trusteed/enforcement/failure_mode observe` (or write that path in `core_config_data`) and flush the config cache.
 
 ---
 

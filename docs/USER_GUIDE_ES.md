@@ -234,11 +234,11 @@ El estado de la cola de webhooks se muestra en **Trusteed → Confianza**.
 
 ### Modo de fallo del sistema de cumplimiento
 
-Controla qué sucede cuando la API de Trusteed es temporalmente inaccesible:
+Controla qué sucede con los pedidos de agentes cuando la API de Trusteed es temporalmente inaccesible. Un pago de una persona nunca se bloquea por una caída. Por defecto: `enforce`; el Asistente de Configuración no lo escribe y no hay campo en el administrador (vea `trusteed/enforcement/failure_mode` en el Manual de Referencia).
 
 | Modo      | Comportamiento                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `observe` | Si la API está caída, todos los pedidos se permiten. Las infracciones se registran retroactivamente. Use en entornos de bajo riesgo. |
+| `observe` | Si la API está caída, los pedidos de agentes se permiten y quedan registrados, salvo los que se bloquean en cualquier modo (reglas con firma no válida, o pedido que presenta un token de agente sin copia de reglas). Use en entornos de bajo riesgo. |
 | `enforce` | Si la API está caída, todos los pedidos de agentes se bloquean. Use en entornos de alto valor o regulados.                           |
 
 Cuando la API es inaccesible, este módulo recurre a su evaluador offline incluido
@@ -327,7 +327,7 @@ Sí, como cualquier cliente. La regla **R017** (detectar búsqueda repetida de d
 **P: ¿Qué ocurre con los pedidos de agentes si Trusteed está caído?**
 
 Depende de su configuración de **Modo de fallo del sistema de cumplimiento**
-(consulte Ajustes). En modo `observe`, los pedidos se procesan normalmente. En
+(consulte Ajustes). En modo `observe`, los pedidos de agentes se procesan y quedan registrados. En
 modo `enforce`, los pedidos de agentes se bloquean hasta que se restaure la
 conectividad.
 
