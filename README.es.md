@@ -20,7 +20,7 @@ Trusteed nunca toca tu dinero ni los números de tarjeta. El módulo no procesa 
 
 | Función | Dónde | Notas |
 |---------|-------|-------|
-| **Reglas de negocio en el checkout.** Cada pedido se comprueba con tus reglas antes de que Magento lo cree; un pedido bloqueado se detiene. | Trusteed → My rules | Tú eliges qué reglas están activas |
+| **Reglas de negocio en el checkout.** Antes de que Magento cree el pedido, el módulo pide a Trusteed que compruebe tus reglas; un pedido que una regla bloquea no se crea. | Trusteed → My rules | Tú eliges qué reglas están activas |
 | **Aprobación antes del pago.** Una regla puede pausar la compra de un agente hasta que la apruebes o la rechaces. | Trusteed → My sales → To approve | Se aplica cuando enciendes la regla |
 | **Hasta dónde llega un agente.** Elige un peldaño: *Quote without charging*, *Purchase with approval* o *Delegated purchase*. Puedes volver atrás cuando quieras y tus límites se conservan. | Trusteed → My rules | El panel marca cada peldaño como Disponible, Con acompañamiento o Previsto |
 | **Permitir o bloquear agentes concretos**, y activar o desactivar las compras de invitado. | Trusteed → My rules / Agents | |

@@ -4,6 +4,11 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
+## [Unreleased]
+
+### Documentation
+- The feature table in the READMEs no longer says that every order is checked against your rules. It now says what the module does: before Magento creates the order it asks Trusteed to check your rules, and an order a rule blocks is not created.
+
 ## [1.3.23] - 2026-12-18
 
 ### Documentation

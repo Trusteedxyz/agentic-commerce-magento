@@ -22,7 +22,7 @@ Trusteed never handles your money or card numbers. The module does not process p
 
 | Feature | Where | Notes |
 |---------|-------|-------|
-| **Business rules at checkout.** Every order is checked against your rules before Magento creates it; a blocked order is stopped. | Trusteed → My rules | You choose which rules are on |
+| **Business rules at checkout.** Before Magento creates the order, the module asks Trusteed to check your rules; an order a rule blocks is not created. | Trusteed → My rules | You choose which rules are on |
 | **Approval before payment.** A rule can pause an agent's purchase until you approve or reject it. | Trusteed → My sales → To approve | Applies once you switch the rule on |
 | **How far agents can go.** Pick a step: *Quote without charging*, *Purchase with approval* or *Delegated purchase*. You can go back at any time; your limits are kept. | Trusteed → My rules | The panel marks each step Available, With support or Planned |
 | **Allow or block specific agents**, and turn guest purchases on or off. | Trusteed → My rules / Agents | |

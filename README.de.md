@@ -20,7 +20,7 @@ Trusteed fasst weder Ihr Geld noch Kartennummern an. Das Modul verarbeitet keine
 
 | Funktion | Wo | Hinweise |
 |----------|----|----------|
-| **Geschäftsregeln im Checkout.** Jede Bestellung wird gegen Ihre Regeln geprüft, bevor Magento sie anlegt; eine blockierte Bestellung wird gestoppt. | Trusteed → My rules | Sie wählen, welche Regeln aktiv sind |
+| **Geschäftsregeln im Checkout.** Bevor Magento die Bestellung anlegt, bittet das Modul Trusteed, Ihre Regeln zu prüfen; eine Bestellung, die eine Regel blockiert, wird nicht angelegt. | Trusteed → My rules | Sie wählen, welche Regeln aktiv sind |
 | **Freigabe vor der Zahlung.** Eine Regel kann den Kauf eines Agenten pausieren, bis Sie ihn freigeben oder ablehnen. | Trusteed → My sales → To approve | Gilt, sobald Sie die Regel einschalten |
 | **Wie weit Agenten gehen dürfen.** Wählen Sie eine Stufe: *Quote without charging*, *Purchase with approval* oder *Delegated purchase*. Sie können jederzeit zurückgehen; Ihre Grenzen bleiben erhalten. | Trusteed → My rules | Das Panel kennzeichnet jede Stufe als Verfügbar, Mit Begleitung oder Geplant |
 | **Bestimmte Agenten zulassen oder sperren** sowie Gastkäufe ein- oder ausschalten. | Trusteed → My rules / Agents | |
