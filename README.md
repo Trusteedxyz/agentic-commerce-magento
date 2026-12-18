@@ -131,6 +131,8 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
+After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+
 **Coming from 1.3.20 or earlier, `bin/magento setup:upgrade` is required.** It adds a column to the order table and trims the permissions of the "Trusteed" integration (catalogue, stock and store settings only; its token is not touched).
 
 ## Connect your store

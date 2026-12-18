@@ -12,6 +12,9 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 ### Added
 - `/llms.txt` is now served by the module: a short text file with the store name and links to `/.well-known/mcp.json` and `/.well-known/ucp`, plus a WebMCP line only when the bridge is on. While the store is not connected the module does not answer it, and a physical `pub/llms.txt` takes precedence over the module's. The store name comes from Stores > Configuration > General > Store Information, then the store view name, then the store URL; the response carries `X-Content-Type-Options: nosniff`.
 
+### Changed
+- After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
+
 ### Correction
 - The `/.well-known/ucp` line of 1.3.19 (HTTP 200 from your domain, no redirect) describes the normal case only. The module fetches the UCP profile Trusteed generates for your store and relays it with HTTP 200 (cached 5 minutes; a copy up to 24 hours old is served if Trusteed does not answer). If Trusteed does not answer or does not return a valid profile, and no copy exists, it redirects (302) to Trusteed instead. From 1.3.19 to 1.3.23 it works the same way. The READMEs no longer say that `mcp.json` "tells agents how to reach your store": it publishes the store's identity and capabilities and lists no endpoints yet.
 

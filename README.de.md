@@ -129,6 +129,8 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
+Führen Sie nach dem Update `bin/magento setup:upgrade && bin/magento setup:di:compile && bin/magento cache:flush` aus. Im Entwicklermodus löschen Sie vorher `generated/code/Trusteed/AgenticCommerce` (der generierte Interceptor des Routers hat sich geändert).
+
 **Wenn Sie von 1.3.20 oder früher kommen, ist `bin/magento setup:upgrade` erforderlich.** Es fügt der Bestelltabelle eine Spalte hinzu und kürzt die Berechtigungen der Integration „Trusteed“ (nur Katalog, Bestand und Shop-Einstellungen; ihr Token bleibt unberührt).
 
 ## Shop verbinden
