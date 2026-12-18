@@ -204,6 +204,12 @@ Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con 
 
 ## Registro de cambios
 
+### 1.3.23
+
+- Documentación: las guías de usuario, instalación y referencia (EN y ES) describen ahora lo que hace el módulo. Ya no describen un menú «Trust Receipts», un verificador de recibos ni una insignia de recibo en la página del pedido: este módulo no incluye ninguno. Los recibos existen solo para las compras completadas por el checkout MCP de Trusteed con tu protección activada, y los pagos x402 están en pruebas (sin dinero real).
+- Corregido: `etc/db_schema_whitelist.json` recoge el índice que Magento crea realmente para `(status, next_attempt_at, created_at)`.
+- Sin cambios en la base de datos en esta versión.
+
 ### 1.3.22
 
 - Cambiado: el script de herramientas de checkout incluido en el módulo registra las herramientas en `window.toolManager` cuando el navegador lo expone y, si no, en `modelContext`. No cambia nada si «Herramientas de checkout WebMCP» (en el admin: «WebMCP checkout tools») está desactivado.

@@ -47,13 +47,13 @@ final class TrustSealTest extends TestCase
     {
         $tpl = (string)file_get_contents(self::ROOT . '/view/adminhtml/templates/seguridad.phtml');
         self::assertStringContainsString("getGuaranteeKey() === 'signed'", $tpl);
-        self::assertSame(1, substr_count($tpl, "__('Every order is digitally signed')"));
+        self::assertSame(1, substr_count($tpl, "__('Purchases through the Trusteed MCP checkout are signed')"));
         self::assertMatchesRegularExpression(
-            "/\\\$signed\\s*\\?\\s*\\[[^\\]]*__\\('Every order is digitally signed'\\)/s",
+            "/\\\$signed\\s*\\?\\s*\\[[^\\]]*__\\('Purchases through the Trusteed MCP checkout are signed'\\)/s",
             $tpl,
             'la frase «firmados» va solo en la rama $signed'
         );
-        self::assertStringContainsString("__('Orders will be signed once you activate your protection')", $tpl);
+        self::assertStringContainsString("__('Purchases through the Trusteed MCP checkout will be signed once you activate your protection')", $tpl);
     }
 
     public function testHomeShowsTheActivateButtonOnlyWithoutSeal(): void

@@ -214,6 +214,12 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 ## Changelog
 
+### 1.3.23
+
+- Documentation: the user, installation and reference guides (EN and ES) now describe what the module does. They no longer describe a "Trust Receipts" menu, a receipt verifier or a receipt badge on the order page: this module includes none of them. Receipts exist only for purchases completed through Trusteed's MCP checkout once your protection is activated, and x402 payments are in testing (no real money).
+- Fixed: `etc/db_schema_whitelist.json` lists the index Magento actually creates for `(status, next_attempt_at, created_at)`.
+- No database change in this version.
+
 ### 1.3.22
 
 - Changed: the checkout tools script bundled with the module now registers the tools in `window.toolManager` when the browser exposes it, and in `modelContext` otherwise. Nothing changes if "WebMCP checkout tools" is off.

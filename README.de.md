@@ -204,6 +204,12 @@ Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründ
 
 ## Änderungsprotokoll
 
+### 1.3.23
+
+- Dokumentation: Benutzer-, Installations- und Referenzhandbuch (EN und ES) beschreiben jetzt, was das Modul tut. Sie beschreiben kein „Trust Receipts“-Menü, keinen Beleg-Verifizierer und kein Beleg-Abzeichen auf der Bestellseite mehr: Das Modul enthält nichts davon. Belege gibt es nur für Käufe über den MCP-Checkout von Trusteed bei aktiviertem Schutz; x402-Zahlungen sind im Test (kein echtes Geld).
+- Behoben: `etc/db_schema_whitelist.json` führt den Index auf, den Magento für `(status, next_attempt_at, created_at)` tatsächlich anlegt.
+- Keine Datenbankänderung in dieser Version.
+
 ### 1.3.22
 
 - Geändert: Das im Modul enthaltene Checkout-Tools-Skript registriert die Tools in `window.toolManager`, wenn der Browser es bereitstellt, sonst in `modelContext`. Ist „WebMCP-Checkout-Tools“ (im Admin: „WebMCP checkout tools“) deaktiviert, ändert sich nichts.

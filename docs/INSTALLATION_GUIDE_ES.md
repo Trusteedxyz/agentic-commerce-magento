@@ -1,6 +1,6 @@
 # Guía de Instalación — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.2.1 · Magento Open Source y Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
+Versión 1.3.23 · Magento Open Source y Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
 
 ---
 
@@ -108,7 +108,7 @@ bin/magento setup:upgrade
 ```
 
 Esto crea la tabla `trusteed_webhook_outbox` y añade las columnas
-`trusteed_receipt_uri` / `trusteed_receipt_status` a `sales_order`.
+`trusteed_receipt_uri`, `trusteed_receipt_status` y `trusteed_browser_signature` a `sales_order`.
 
 ### 3.5 Compilar la inyección de dependencias
 
@@ -147,7 +147,7 @@ el `.zip` instalable desde la
 ### 4.1 Extraer el archivo
 
 ```bash
-unzip trusteed-agentic-commerce-magento-1.2.1.zip -d /tmp/trusteed-module
+unzip trusteed-agentic-commerce-magento-<versión>.zip -d /tmp/trusteed-module
 ```
 
 ### 4.2 Copiar los archivos en Magento
@@ -170,7 +170,7 @@ de Magento (debajo de **Tiendas**).
 
 ### 5.1 Abrir el Asistente de Configuración
 
-Navegue a **Trusteed → Configuración** (Setup Wizard).
+Navegue a **Trusteed → Conecta tu tienda** (Setup Wizard).
 
 El asistente presenta tres secciones:
 
@@ -216,7 +216,7 @@ iniciar sesión.
 
 ### 6.2 Pulsar "Conectar con Trusteed →"
 
-En el Asistente de Configuración (**Trusteed → Configuración**), pulse
+En el Asistente de Configuración (**Trusteed → Conecta tu tienda**), pulse
 **Conectar con Trusteed →**. Ocurre esto:
 
 1. Se abre una ventana emergente hacia `trusteed.xyz/connect/magento`.
@@ -299,9 +299,7 @@ O deje que el módulo lo compruebe por usted, incluida la reescritura del servid
 bin/magento trusteed:check-webserver
 ```
 
-No existe ninguna ruta de frontend `/trusteed/...`: el `frontName` de frontend del
-módulo es `nlweb`, y `/.well-known/mcp.json` lo sirve un router propio, no un
-`frontName`.
+Las rutas de frontend del módulo son `nlweb` (endpoint de catálogo) y `trusteed` (`/trusteed/webmcp/checkout`, que solo usan las herramientas de checkout WebMCP). `/.well-known/mcp.json` y `/.well-known/ucp` los sirve un router propio, no un `frontName`.
 
 ### 7.4 Comprobar el panel de administración
 
@@ -315,6 +313,7 @@ Navegue a **Trusteed → Inicio**. El panel debe mostrar:
 
 ```bash
 bin/magento cron:run --group=default
+# En el log de cron: trusteed_webhook_drain, trusteed_lag_heartbeat, trusteed_report_capabilities y trusteed_report_policy_pages
 grep trusteed var/log/cron.log
 ```
 
@@ -322,12 +321,14 @@ grep trusteed var/log/cron.log
 
 ## 8. Configuración de Cron
 
-El módulo registra dos trabajos cron en el grupo `default`:
+El módulo registra cuatro trabajos cron en el grupo `default`:
 
-| Trabajo                  | Programación | Propósito                                                                                                 |
-| ------------------------ | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `trusteed_webhook_drain` | Cada minuto  | Entrega los webhooks pendientes desde la bandeja de salida a la API de Trusteed con reintento exponencial |
-| `trusteed_lag_heartbeat` | Cada minuto  | Emite una métrica de latencia para que el panel de Trusteed pueda alertar sobre retrasos                  |
+| Trabajo                        | Programación          | Propósito                                                                                                              |
+| ------------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `trusteed_webhook_drain`       | Cada minuto           | Entrega los webhooks pendientes desde la bandeja de salida a la API de Trusteed con reintento exponencial              |
+| `trusteed_lag_heartbeat`       | Cada minuto           | Informa de la antigüedad de la entrada pendiente más vieja de la bandeja para que Trusteed vea los retrasos de entrega |
+| `trusteed_report_capabilities` | Cada hora (minuto 17) | Informa de qué señales de carrito envía esta instalación y mantiene la conexión marcada como viva                      |
+| `trusteed_report_policy_pages` | Cada día a las 03:41  | Envía las direcciones de las páginas de política que usted eligió en la configuración                                  |
 
 **El cron es obligatorio.** Sin él, los eventos de pedido (creado, enviado,
 reembolsado) se acumularán en la tabla `trusteed_webhook_outbox` y nunca se entregarán.
@@ -377,14 +378,23 @@ DROP TABLE IF EXISTS trusteed_webhook_outbox;
 
 ALTER TABLE sales_order
   DROP COLUMN IF EXISTS trusteed_receipt_uri,
-  DROP COLUMN IF EXISTS trusteed_receipt_status;
+  DROP COLUMN IF EXISTS trusteed_receipt_status,
+  DROP COLUMN IF EXISTS trusteed_browser_signature;
 ```
+
+El atributo de producto y categoría `is_agentic_visible` también se queda; elimínelo desde el administrador si ya no lo necesita.
 
 ### 10.4 Limpiar la configuración
 
+`bin/magento config:delete` no existe en Magento 2.4, así que elimine los valores guardados desde la base de datos:
+
+```sql
+DELETE FROM core_config_data WHERE path LIKE 'trusteed_general/%' OR path LIKE 'trusteed/%';
+```
+
+Después vacíe la caché:
+
 ```bash
-bin/magento config:delete trusteed_general/general
-bin/magento config:delete trusteed/enforcement
 bin/magento cache:flush
 ```
 

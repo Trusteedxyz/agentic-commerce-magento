@@ -204,6 +204,12 @@ Un contrôle qui n'a pas pu s'exécuter est signalé comme **non vérifié**, av
 
 ## Journal des modifications
 
+### 1.3.23
+
+- Documentation : les guides utilisateur, d'installation et de référence (EN et ES) décrivent désormais ce que fait le module. Ils ne décrivent plus de menu « Trust Receipts », de vérificateur de reçus ni de badge de reçu sur la page de commande : le module n'inclut rien de tout cela. Les reçus n'existent que pour les achats effectués via le checkout MCP de Trusteed, protection activée ; les paiements x402 sont en test (sans argent réel).
+- Corrigé : `etc/db_schema_whitelist.json` recense l'index que Magento crée réellement pour `(status, next_attempt_at, created_at)`.
+- Aucune modification de base de données dans cette version.
+
 ### 1.3.22
 
 - Modifié : le script d'outils de checkout inclus dans le module enregistre les outils dans `window.toolManager` lorsque le navigateur l'expose, et dans `modelContext` sinon. Rien ne change si « Outils de checkout WebMCP » (dans l'admin : « WebMCP checkout tools ») est désactivé.

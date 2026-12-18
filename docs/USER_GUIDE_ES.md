@@ -1,6 +1,6 @@
 # Guía de Usuario — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.2.1
+Versión 1.3.23
 
 ---
 
@@ -11,15 +11,14 @@ Versión 1.2.1
 3. [Panel de Administración](#3-panel-de-administración)
 4. [Mis ventas](#4-mis-ventas)
 5. [A quién le vendo](#5-a-quién-le-vendo)
-6. [Mis Reglas](#6-mis-reglas)
+6. [Mis reglas](#6-mis-reglas)
 7. [Métodos de pago](#7-métodos-de-pago)
 8. [Seguridad](#8-seguridad)
 9. [Ajustes](#9-ajustes)
 10. [Trust Receipts (Recibos de Confianza)](#10-trust-receipts-recibos-de-confianza)
 11. [Ver Pedidos de Agentes en el Magento Estándar](#11-ver-pedidos-de-agentes-en-el-magento-estándar)
-12. [Comprender la Insignia de Trust Receipt](#12-comprender-la-insignia-de-trust-receipt)
-13. [HITL — Aprobaciones Humanas en el Proceso](#13-hitl--aprobaciones-humanas-en-el-proceso)
-14. [Preguntas Frecuentes](#14-preguntas-frecuentes)
+12. [HITL — Aprobaciones Humanas en el Proceso](#12-hitl--aprobaciones-humanas-en-el-proceso)
+13. [Preguntas Frecuentes](#13-preguntas-frecuentes)
 
 ---
 
@@ -32,10 +31,9 @@ a su asistente IA que "compre un widget azul en [su tienda]", el agente:
 1. Descubre su tienda a través del manifiesto MCP en `/.well-known/mcp.json`
 2. Navega por su catálogo y añade artículos al carrito
 3. Valida el pedido con sus reglas (límites de precio, agentes permitidos, umbrales HITL)
-4. Completa la compra y recibe un Trust Receipt firmado criptográficamente
+4. Completa la compra. Si pasó por el checkout MCP de Trusteed y su protección está activada, Trusteed emite un recibo firmado de esa compra
 
-Cada paso queda registrado, es auditable y controlable desde el menú **Trusteed**
-del administrador.
+Usted controla las reglas y ve la actividad de los agentes desde el menú **Trusteed** del administrador.
 
 ---
 
@@ -47,20 +45,20 @@ Cliente → Agente IA → Descubrimiento MCP → Su Tienda Magento
                     Motor de Reglas Trusteed
                               ↓
                     Pedido Creado en Magento
-                              ↓
-                    Trust Receipt (firmado)
 ```
+
+Cuando la compra pasó por el checkout MCP de Trusteed y su protección está activada, Trusteed emite además un recibo firmado.
 
 **Conceptos clave:**
 
-| Término                  | Significado                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------- |
-| **Agente**               | Un asistente IA (Claude, ChatGPT, etc.) que actúa en nombre de un cliente                      |
-| **MCP**                  | Model Context Protocol — el estándar abierto que los agentes usan para interactuar con tiendas |
-| **Trust Receipt**        | Prueba firmada de cada compra de agente por MCP a través de Trusteed (Ed25519)                 |
-| **Regla**                | Una restricción definida por el comerciante (valor máximo, agentes permitidos, umbral HITL)    |
-| **HITL**                 | Human-in-the-Loop — los pedidos por encima de un umbral requieren su aprobación manual         |
-| **Modo de cumplimiento** | `observe` = solo registrar; `enforce` = bloquear pedidos que infrinjan reglas                  |
+| Término                  | Significado                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Agente**               | Un asistente IA (Claude, ChatGPT, etc.) que actúa en nombre de un cliente                                                                         |
+| **MCP**                  | Model Context Protocol — el estándar abierto que los agentes usan para interactuar con tiendas                                                    |
+| **Trust Receipt**        | Registro firmado de una compra de agente completada por el checkout MCP de Trusteed, emitido una vez activada su protección                       |
+| **Regla**                | Una restricción definida por el comerciante (valor máximo, agentes permitidos, umbral HITL)                                                       |
+| **HITL**                 | Human-in-the-Loop: la regla R043 pausa la compra de un agente hasta que usted la apruebe o la rechace (opcionalmente solo a partir de un importe) |
+| **Modo de cumplimiento** | `observe` = solo registrar; `enforce` = bloquear pedidos que infrinjan reglas                                                                     |
 
 ---
 
@@ -76,11 +74,11 @@ El panel es su punto de partida. Muestra:
 
 ### Estados del banner de conexión
 
-| Banner                          | Significado                                                                         |
-| ------------------------------- | ----------------------------------------------------------------------------------- |
-| Verde "Your store is connected" | La tienda está activa y recibiendo tráfico de agentes                               |
-| Amarillo "Connection pending"   | El Asistente de Configuración no se ha completado — vaya a Trusteed → Configuración |
-| Rojo "Store disconnected"       | Credenciales de API no válidas o API de Trusteed inaccesible                        |
+| Banner                          | Significado                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| Verde "Your store is connected" | La tienda está activa y recibiendo tráfico de agentes                                   |
+| Amarillo "Connection pending"   | El Asistente de Configuración no se ha completado — vaya a Trusteed → Conecta tu tienda |
+| Rojo "Store disconnected"       | Credenciales de API no válidas o API de Trusteed inaccesible                            |
 
 ---
 
@@ -88,26 +86,20 @@ El panel es su punto de partida. Muestra:
 
 **Ruta:** Trusteed → Mis ventas
 
-Esta sección muestra todos los pedidos realizados por agentes IA en su tienda. Tiene cuatro pestañas:
+Esta sección muestra los pedidos de su tienda y lo que hacen sus agentes. Tiene cinco pestañas:
 
 ### Pestaña My orders (Mis pedidos)
 
-Lista los pedidos realizados por agentes con:
+Lista todos los pedidos de su tienda, de personas y de agentes, con el canal (Agente · MCP / UCP / ACP / WebMCP / pago en navegador). Columnas: Nº pedido, Canal, Estado, Total, Quién compró, Fecha.
 
-- Número de pedido (enlaza a la vista de pedido estándar de Magento)
-- Identidad del agente (plataforma IA + cliente)
-- Total del pedido
-- Estado del Trust Receipt (PENDING / ISSUED / VERIFIED)
-- Fecha
-
-Los pedidos realizados por agentes aparecen aquí **y** en la lista estándar de
+Todos los pedidos aparecen aquí **y** en la lista estándar de
 **Ventas → Pedidos**. Son pedidos normales de Magento y siguen su flujo de
 cumplimiento habitual.
 
 ### Pestaña AI sales (Ventas IA)
 
-Métricas agregadas: ingresos totales de pedidos de agentes, valor medio de pedido,
-productos más comprados por agentes.
+Los recibos firmados de las compras que los agentes completaron por el checkout MCP de Trusteed: con su
+estado, legibles campo a campo y descargables en ZIP.
 
 ### Pestaña Keys (Claves)
 
@@ -119,6 +111,10 @@ individualmente.
 
 Registro de auditoría por pedido que muestra cada evaluación de regla, verificación
 de token y decisión de cumplimiento para cada pedido de agente.
+
+### Pestaña Por aprobar
+
+Compras de agentes pausadas por la regla R043, a la espera de que usted las apruebe o rechace (vea §12).
 
 ---
 
@@ -152,31 +148,31 @@ pedido. Los pedidos completados existentes no se ven afectados.
 | `unverified` | El agente se identificó pero el token no pudo verificarse criptográficamente |
 | `anonymous`  | No se presentó identidad de agente                                           |
 
-Puede configurar niveles mínimos de confianza en **Mis Reglas**.
+Puede configurar niveles mínimos de confianza en **Mis reglas**.
 
 ---
 
-## 6. Mis Reglas
+## 6. Mis reglas
 
-**Ruta:** Trusteed → Reglas
+**Ruta:** Trusteed → Mis reglas
 
 Las reglas definen cómo se evalúan los pedidos de agentes antes de realizarse.
 Cada regla puede estar en modo `observe` (solo registrar) o `enforce` (bloquear infracciones).
 
 ### Reglas comunes
 
-| Código | Nombre                              | Descripción                                                                                      |
-| ------ | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
-| R001   | Agente verificado obligatorio       | Exige un agente comprador identificado criptográficamente; rechaza agentes anónimos              |
-| R005   | Bloqueo de agente revocado          | Bloquea los agentes revocados o suspendidos                                                      |
-| R007   | Señal de abuso entre comercios      | Bloquea agentes que arrastran una señal de abuso levantada en otros comercios                    |
-| R011   | Checkouts fallidos repetidos        | Bloquea agentes con demasiados intentos de checkout fallidos recientes                           |
-| R022   | Restricción de vía de pago          | Restringe qué métodos o vías de pago admite el checkout de agente                                |
-| R030   | Controles simples                   | Tope de importe (impuestos y envío incluidos) y países permitidos, en una sola regla             |
-| R032   | Lista de categorías bloqueadas      | Bloquea las compras de agente en las categorías que usted liste (alcohol, tabaco, armas, adulto) |
-| R035   | Importe máximo de pedido            | Limita el importe total de un pedido de agente, impuestos y envío incluidos                      |
-| R042   | Máximo de pedidos por agente al día | Limita los pedidos con éxito por agente cada 24 h — complementa a R011, que cuenta los fallos    |
-| R043   | Aprobación de checkout obligatoria  | Exige su aprobación manual para **cada** pedido de agente, vía el flujo HITL                     |
+| Código | Nombre                              | Descripción                                                                                               |
+| ------ | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| R001   | Agente verificado obligatorio       | Exige un agente comprador identificado criptográficamente; rechaza agentes anónimos                       |
+| R005   | Bloqueo de agente revocado          | Bloquea los agentes revocados o suspendidos                                                               |
+| R007   | Señal de abuso entre comercios      | Bloquea agentes que arrastran una señal de abuso levantada en otros comercios                             |
+| R011   | Checkouts fallidos repetidos        | Bloquea agentes con demasiados intentos de checkout fallidos recientes                                    |
+| R022   | Restricción de vía de pago          | Restringe qué métodos o vías de pago admite el checkout de agente                                         |
+| R030   | Controles simples                   | Tope de importe (impuestos y envío incluidos) y países permitidos, en una sola regla                      |
+| R032   | Lista de categorías bloqueadas      | Bloquea las compras de agente en las categorías que usted liste (alcohol, tabaco, armas, adulto)          |
+| R035   | Importe máximo de pedido            | Limita el importe total de un pedido de agente, impuestos y envío incluidos                               |
+| R042   | Máximo de pedidos por agente al día | Limita los pedidos con éxito por agente cada 24 h — complementa a R011, que cuenta los fallos             |
+| R043   | Aprobación de checkout obligatoria  | Pausa la compra de un agente hasta que usted la apruebe (HITL), opcionalmente solo a partir de un importe |
 
 Los códigos y nombres de arriba son los canónicos. Un código significa lo mismo en
 todas las plataformas, así que `R035` es el tope de importe en todas — no deduzca
@@ -191,13 +187,13 @@ subconjunto que los comercios configuran más a menudo.
 
 ### Cambiar una regla al modo enforce
 
-1. Navegue a **Trusteed → Reglas**
+1. Navegue a **Trusteed → Mis reglas**
 2. Haga clic en la regla que desea aplicar
 3. Cambie **Modo** de `observe` a `enforce`
 4. Haga clic en **Guardar**
 
 > **Consejo:** Comience con todas las reglas en modo `observe` durante al menos 7 días.
-> Revise el registro de auditoría en **Mis ventas → Audit** para entender cuántos
+> Revise el registro de auditoría en **Mis ventas → Auditoría** para entender cuántos
 > pedidos se habrían visto afectados antes de cambiar a `enforce`.
 
 ---
@@ -206,23 +202,13 @@ subconjunto que los comercios configuran más a menudo.
 
 **Ruta:** Trusteed → Métodos de pago
 
-Configure el orden en que Trusteed intenta cobrar los pedidos de agentes:
-
-1. **Método principal** — se intenta primero (p. ej., protocolo de micropago x402)
-2. **Método alternativo** — se intenta si el principal falla (p. ej., tarjeta guardada)
-
-Cuando un agente realiza un pedido, Trusteed intenta el método principal. Si falla,
-pasa al siguiente método en la secuencia. Si todos los métodos fallan, el pedido no
-se crea.
-
-> **Para cambiar el orden de sus métodos de pago**, contacte con el soporte de Trusteed
-> en support@trusteed.xyz o acceda al portal principal en trusteed.xyz/dashboard.
+Aquí conecta y activa las vías de cobro que acepta de agentes, con sus propias credenciales; también puede desactivar o desconectar cada una cuando quiera. El dinero va a su cuenta y Trusteed no lo toca. x402: en pruebas (sin dinero real).
 
 ---
 
 ## 8. Seguridad
 
-**Ruta:** Trusteed → Seguridad
+**Ruta:** Trusteed → Confianza, pestaña Seguridad.
 
 La página de Seguridad le ofrece visibilidad y control sobre quién accede a su tienda.
 
@@ -234,23 +220,11 @@ Un registro cronológico de cada interacción de agente:
 - Identidad del agente
 - Acción (navegar / añadir al carrito / pago / cobro)
 - Resultado de la evaluación de reglas (ALLOW / BLOCK / ESCALATE)
-- ID de Trust Receipt (para pedidos completados)
-
-### Alertas de anomalías
-
-Trusteed monitoriza los patrones de comportamiento de los agentes y le alerta cuando:
-
-- Un agente intenta pedidos de valor inusualmente alto
-- El mismo agente reintenta un pedido bloqueado múltiples veces
-- Una plataforma de agente desconocida intenta acceder
+- ID de Trust Receipt (cuando la compra tiene recibo)
 
 ### Estado de webhooks
 
-Muestra la salud del pipeline de entrega de webhooks:
-
-- Profundidad de la bandeja de salida (entregas pendientes)
-- Marca temporal de la última entrega exitosa
-- Tasa de errores de entrega
+El estado de la cola de webhooks se muestra en **Trusteed → Confianza**.
 
 ---
 
@@ -278,108 +252,68 @@ El resto de reglas necesita el backend, **incluidas R001 y R007** — con `obser
 se omiten, y con `enforce` el pedido lo bloquea la configuración de arriba en
 lugar de evaluarse.
 
+### Orden de los métodos de pago
+
+Vea [Métodos de pago](#7-métodos-de-pago).
+
 ---
 
 ## 10. Trust Receipts (Recibos de Confianza)
 
-**Ruta:** Trust Receipts → Verify Receipt
+**Ruta:** Trusteed → Mis ventas → Ventas IA
 
-Los Trust Receipts son pruebas firmadas criptográficamente de las transacciones de
-agentes. Usan firmas Ed25519 (RFC 8037) y son emitidos por la API de Trusteed tras
-cada pedido de agente exitoso.
+Cuando un agente completa una compra por el checkout MCP de Trusteed en una tienda con la protección activada
+(**Trusteed → Inicio → Activar mi protección**), Trusteed emite un recibo firmado de esa compra. No todos los
+pedidos tienen recibo: las otras vías de compra (ACP REST, WebMCP, pago en el navegador, un checkout normal) se
+miden por separado, y no se firma nada antes de activar la protección.
 
-### Qué contiene un Trust Receipt
+Un recibo es un registro firmado de lo ocurrido y de lo que decidieron sus reglas. Por sí solo no prueba el
+pago ni quién tiene razón en una disputa, y no es una firma ni un sello de tiempo electrónicos cualificados.
 
-- ID y monto del pedido
-- Identidad del agente (DID)
-- Identidad del comerciante
-- Marca temporal
-- Método de pago utilizado
-- Firma criptográfica
+### Comprobar un recibo
 
-### Verificar un recibo
+Este módulo no incluye un verificador de recibos ni añade ningún menú «Trust Receipts» a Magento. Para
+comprobar un recibo sin conexión, use los verificadores de código abierto de Trusteed: `@trusteed/verifier`
+(npm) o `trusteed-verifier` (PyPI).
 
-1. Navegue a **Trust Receipts → Verify Receipt**
-2. Pegue la cadena JWS del recibo del cliente
-3. Haga clic en **Verify**
-
-Resultados:
-
-- **VERIFIED** — la firma es válida; el recibo es auténtico e inalterado
-- **INVALID** — la firma no coincide; el recibo puede haber sido alterado
-- **INDETERMINATE** — la verificación no pudo completarse (p. ej., endpoint JWKS inaccesible)
-
-### Auto-Test
-
-**Trust Receipts → Self-Test** ejecuta la suite de conformidad integrada contra su
-instalación para confirmar que el verificador funciona correctamente.
-
-### Registro de Auditoría
-
-**Trust Receipts → Audit Log** muestra cada intento de verificación con el veredicto,
-la latencia y el usuario administrador que realizó la verificación.
+> **El verificador de recibos para Magento es un módulo aparte, previsto y aún no publicado.**
 
 ---
 
 ## 11. Ver Pedidos de Agentes en el Magento Estándar
 
 Los pedidos de agentes son pedidos normales de Magento y aparecen en
-**Ventas → Pedidos** junto a los pedidos realizados por humanos. Se distinguen por:
-
-- La etiqueta **Trusteed** en la columna de origen del pedido
-- El campo `trusteed_receipt_uri` visible en la página de detalle del pedido
+**Ventas → Pedidos** junto a los pedidos realizados por humanos. No se marcan en la lista de pedidos ni en la página del pedido. El módulo guarda la dirección del recibo, cuando la hay, en la columna `trusteed_receipt_uri` de `sales_order`, que se lee por la API REST como atributo de extensión del pedido.
 
 Usted tramita, factura y envía los pedidos de agentes exactamente como cualquier
 otro pedido. Cuando envíe un pedido, Trusteed es notificado automáticamente
-a través de la bandeja de salida de webhooks.
+a través de la bandeja de salida de webhooks. (Requiere el cron de Magento en marcha.)
 
 ---
 
-## 12. Comprender la Insignia de Trust Receipt
+## 12. HITL — Aprobaciones Humanas en el Proceso
 
-En la página de detalle del pedido (**Ventas → Pedidos → [Pedido]**), una insignia
-de Trust Receipt muestra el estado del recibo:
+Cuando la regla **R043** está activa en modo `enforce`, la compra de agente que cubre (todas, o solo las que
+superan el importe que usted fije) no se crea automáticamente. En su lugar:
 
-| Insignia     | Significado                                                             |
-| ------------ | ----------------------------------------------------------------------- |
-| **PENDING**  | Pedido creado; recibo aún no emitido por Trusteed                       |
-| **ISSUED**   | Recibo emitido y URI almacenada en el pedido                            |
-| **VERIFIED** | El recibo ha sido verificado a través del verificador de Trust Receipts |
+1. El agente recibe una respuesta de «aprobación del comerciante pendiente»
+2. La compra aparece en **Trusteed → Mis ventas → Por aprobar**, con el tiempo que le queda antes de caducar
 
-La insignia enlaza directamente a la página Trust Receipts → Verify Receipt con
-el URI del recibo pre-rellenado.
+### Aprobar una compra pendiente
 
----
+1. Abra **Trusteed → Mis ventas → Por aprobar**
+2. Revise la compra y el agente
+3. Pulse **Aprobar** o **Rechazar**
 
-## 13. HITL — Aprobaciones Humanas en el Proceso
+Si caduca, el agente tendrá que empezar de nuevo.
 
-Cuando la regla **R043** está activa en modo `enforce` y un pedido de agente supera
-su umbral HITL configurado, el pedido no se crea automáticamente. En su lugar:
+### Configurar el umbral
 
-1. El agente recibe una respuesta de "aprobación del comerciante pendiente"
-2. El pedido aparece en **Trusteed → Mis ventas** con estado **HITL_PENDING**
-3. Usted recibe una notificación en la campana de notificaciones del administrador
-
-### Aprobar un pedido pendiente
-
-1. Abra **Trusteed → Mis ventas**
-2. Haga clic en el pedido con estado **HITL_PENDING**
-3. Revise los detalles del pedido y la identidad del agente
-4. Haga clic en **Aprobar** para crear el pedido, o en **Rechazar** para cancelarlo
-
-Los pedidos aprobados siguen el procesamiento normal de pedidos de Magento.
-Los pedidos rechazados quedan registrados en el historial de auditoría y el
-agente es notificado.
-
-### Configurar el umbral HITL
-
-El umbral se configura en el panel de su cuenta de Trusteed en
-[trusteed.xyz/dashboard/agent-trust](https://trusteed.xyz/dashboard/agent-trust).
-Se aplica globalmente a todas las plataformas que se conectan a su tienda.
+El importe y la validez de la aprobación se fijan en **Trusteed → Mis reglas**, regla R043.
 
 ---
 
-## 14. Preguntas Frecuentes
+## 13. Preguntas Frecuentes
 
 **P: ¿Los pedidos de agentes cuentan para mis análisis e informes de Magento?**
 
@@ -388,9 +322,7 @@ informes estándar (Ventas → Informes, Business Intelligence, etc.).
 
 **P: ¿Pueden los agentes aplicar códigos de descuento?**
 
-Solo los códigos de descuento que hayan sido explícitamente incluidos en la lista
-permitida de sus reglas de Trusteed. Por defecto, los agentes no pueden aplicar
-cupones arbitrarios (regla `R017.coupon-discount-anomaly`).
+Sí, como cualquier cliente. La regla **R017** (detectar búsqueda repetida de descuentos) puede bloquear a un agente que prueba códigos una y otra vez; no mantiene una lista de códigos permitidos.
 
 **P: ¿Qué ocurre con los pedidos de agentes si Trusteed está caído?**
 
@@ -401,15 +333,13 @@ conectividad.
 
 **P: ¿Puedo limitar qué productos pueden comprar los agentes?**
 
-Sí — configure la regla **R032 (Lista de categorías bloqueadas)** en **Mis Reglas**.
+Sí — configure la regla **R032 (Lista de categorías bloqueadas)** en **Mis reglas**.
 Bloquea las categorías que usted liste. (`R007` es otra regla distinta: bloquea
 agentes que arrastran una señal de abuso entre comercios.)
 
 **P: ¿Cómo se gestionan los pagos de los agentes?**
 
-Los agentes pagan usando los métodos configurados en **Métodos de pago**. El método
-más común es el protocolo de micropago x402, que permite a los agentes pagar en
-nombre de los clientes usando credenciales de pago preautorizadas.
+Los agentes pagan con los métodos de pago de su propia tienda, por su checkout normal de Magento. Trusteed nunca toca su dinero ni los números de tarjeta. Los pagos en moneda digital por x402 están en pruebas (sin dinero real).
 
 **P: ¿Se comparten los datos de mis clientes con los agentes IA?**
 

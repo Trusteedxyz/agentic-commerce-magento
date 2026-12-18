@@ -1,6 +1,6 @@
 # Manual de Referencia — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.2.1 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
+Versión 1.3.23 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
 
 ---
 
@@ -38,7 +38,7 @@ Trusteed_AgenticCommerce
 ├── Controller/
 │   ├── Adminhtml/            Controladores de administración
 │   └── Wellknown/            Endpoint /.well-known/mcp.json del frontend
-├── Cron/                     Vaciador de webhooks + latido de latencia
+├── Cron/                     Vaciador de webhooks, latido de latencia, informe de capacidades, informe de páginas de política
 ├── Enforcement/              Lógica de la puerta HITL R043
 ├── Model/
 │   ├── Config/               Lectores ScopeConfig + validador SSRF
@@ -87,10 +87,20 @@ Todas las rutas están en **Tiendas → Configuración → Trusteed → Agentic 
 
 ### Grupo: Características (`trusteed_general/features`)
 
-| Campo                | Ruta de Configuración                       | Tipo      | Ámbito    | Descripción                                                                          |
-| -------------------- | ------------------------------------------- | --------- | --------- | ------------------------------------------------------------------------------------ |
-| Enable WebMCP Bridge | `trusteed_general/features/webmcp_enabled`  | selección | Sitio web | Inyecta el puente JS del storefront. Se desactiva automáticamente en Hyvä/PWA Studio |
-| Enable Phase B       | `trusteed_general/features/phase_b_enabled` | selección | Global    | Reservado para futura SPA embebida. No activar                                       |
+| Campo                           | Ruta de Configuración                                    | Tipo      | Ámbito    | Descripción                                                                                                                                              |
+| ------------------------------- | -------------------------------------------------------- | --------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enable WebMCP Bridge            | `trusteed_general/features/webmcp_enabled`               | selección | Sitio web | Inyecta el puente JS del storefront. Se desactiva automáticamente en Hyvä/PWA Studio                                                                     |
+| Enable Phase B                  | `trusteed_general/features/phase_b_enabled`              | selección | Global    | Reservado para futura SPA embebida. No activar                                                                                                           |
+| Firma de agente de navegador    | `trusteed_general/features/browser_agent_signature_mode` | selección | Global    | Web Bot Auth (RFC 9421): `observe` verifica y registra; `enforce` además trata el pedido como realizado por ese agente verificado. Por defecto `observe` |
+| Herramientas de checkout WebMCP | `trusteed_general/features/webmcp_checkout_tools`        | selección | Global    | Permite que un agente de navegador lea y rellene el checkout; nunca realiza el pedido. Por defecto `0`                                                   |
+
+### Grupo: Páginas de política de la tienda (`trusteed_general/policy_pages`)
+
+| Campo                  | Ruta de Configuración                        | Tipo      | Ámbito | Descripción                                                          |
+| ---------------------- | -------------------------------------------- | --------- | ------ | -------------------------------------------------------------------- |
+| Página de términos     | `trusteed_general/policy_pages/terms_page`   | selección | Global | Página CMS con sus términos; vacía = no se envía nada                |
+| Página de privacidad   | `trusteed_general/policy_pages/privacy_page` | selección | Global | Página CMS con su política de privacidad; vacía = no se envía nada   |
+| Página de devoluciones | `trusteed_general/policy_pages/returns_page` | selección | Global | Página CMS con su política de devoluciones; vacía = no se envía nada |
 
 ### Rutas de cumplimiento (configuradas programáticamente por el Asistente de Configuración)
 
@@ -109,63 +119,66 @@ Todas las rutas están en **Tiendas → Configuración → Trusteed → Agentic 
 Bandeja de salida de entrega fiable para eventos de pedido. Las entradas son creadas
 por observadores y vaciadas cada minuto por el cron `trusteed_webhook_drain`.
 
-| Columna           | Tipo                        | Nulable | Descripción                                                                             |
-| ----------------- | --------------------------- | ------- | --------------------------------------------------------------------------------------- |
-| `id`              | int unsigned AUTO_INCREMENT | No      | Clave primaria                                                                          |
-| `event_id`        | varchar(36) UNIQUE          | No      | Identificador de evento UUID v4 (clave de idempotencia)                                 |
-| `event_type`      | varchar(32)                 | No      | `order.created`, `order.fulfilled`, `order.refunded`, `order.payment_failed`            |
-| `entity_id`       | int unsigned                | No      | `entity_id` del pedido Magento                                                          |
-| `increment_id`    | varchar(32)                 | No      | ID de incremento del pedido Magento (p. ej., `000000001`)                               |
-| `composite_id`    | varchar(64)                 | No      | ID compuesto en formato `MAG:<increment_id>`                                            |
-| `store_view_code` | varchar(32)                 | No      | Código de vista de tienda en el momento del evento                                      |
-| `payload`         | text                        | No      | Payload del pedido serializado (JSON)                                                   |
-| `status`          | varchar(16)                 | No      | `pending`, `delivered`, `dead`                                                          |
-| `retry_count`     | int unsigned                | No      | Número de intentos de entrega. Predeterminado: 0                                        |
-| `secret_version`  | int unsigned                | No      | Versión del secreto de webhook al encolar                                               |
-| `next_attempt_at` | timestamp                   | Sí      | Hora mínima de entrega elegible (retroceso exponencial). NULL = elegible inmediatamente |
-| `locked_until`    | timestamp                   | Sí      | Vencimiento del bloqueo de arrendamiento (mecanismo de bloqueo de trabajador)           |
-| `locked_by`       | varchar(64)                 | Sí      | Identificador del proceso que mantiene el arrendamiento                                 |
-| `created_at`      | timestamp                   | No      | Hora de creación de la entrada                                                          |
-| `updated_at`      | timestamp                   | No      | Hora de última modificación (actualización automática)                                  |
+| Columna           | Tipo                        | Nulable | Descripción                                                                                                                                                                  |
+| ----------------- | --------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`              | int unsigned AUTO_INCREMENT | No      | Clave primaria                                                                                                                                                               |
+| `event_id`        | varchar(36) UNIQUE          | No      | Identificador de evento UUID v4 (clave de idempotencia)                                                                                                                      |
+| `event_type`      | varchar(32)                 | No      | `order_created`, `order_completed`, `order_refunded`, `order_cancelled`, `order_fulfilled` (los pagos fallidos no pasan por la bandeja: vea §15 `/api/v1/checkout-failures`) |
+| `entity_id`       | int unsigned                | No      | `entity_id` del pedido Magento                                                                                                                                               |
+| `increment_id`    | varchar(32)                 | No      | ID de incremento del pedido Magento (p. ej., `000000001`)                                                                                                                    |
+| `composite_id`    | varchar(64)                 | No      | ID compuesto en formato `MAG:<increment_id>`                                                                                                                                 |
+| `store_view_code` | varchar(32)                 | No      | Código de vista de tienda en el momento del evento                                                                                                                           |
+| `payload`         | text                        | No      | Payload del pedido serializado (JSON)                                                                                                                                        |
+| `status`          | varchar(16)                 | No      | `pending`, `delivered`, `dead`                                                                                                                                               |
+| `retry_count`     | int unsigned                | No      | Número de intentos de entrega. Predeterminado: 0                                                                                                                             |
+| `secret_version`  | int unsigned                | No      | Versión del secreto de webhook al encolar                                                                                                                                    |
+| `next_attempt_at` | timestamp                   | Sí      | Hora mínima de entrega elegible (retroceso exponencial). NULL = elegible inmediatamente                                                                                      |
+| `locked_until`    | timestamp                   | Sí      | Vencimiento del bloqueo de arrendamiento (mecanismo de bloqueo de trabajador)                                                                                                |
+| `locked_by`       | varchar(64)                 | Sí      | Identificador del proceso que mantiene el arrendamiento                                                                                                                      |
+| `created_at`      | timestamp                   | No      | Hora de creación de la entrada                                                                                                                                               |
+| `updated_at`      | timestamp                   | No      | Hora de última modificación (actualización automática)                                                                                                                       |
 
 **Índices:**
 
 - `TRUSTEED_WEBHOOK_OUTBOX_EVENT_ID` (UNIQUE) en `event_id`
 - `TRUSTEED_WEBHOOK_OUTBOX_STATUS_CREATED_AT` en `(status, created_at)`
 - `TRUSTEED_WEBHOOK_OUTBOX_LOCKED_UNTIL` en `locked_until`
-- `TRUSTEED_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT` en `(status, next_attempt_at, created_at)`
+- `TRUSTEED_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT_AT_CREATED_AT` en `(status, next_attempt_at, created_at)` (Magento genera el nombre a partir de las columnas)
 
 ### Columnas añadidas a `sales_order`
 
-| Columna                   | Tipo                  | Descripción                                         |
-| ------------------------- | --------------------- | --------------------------------------------------- |
-| `trusteed_receipt_uri`    | varchar(1024) nulable | URI del TrustReceipt. Inmutable una vez establecido |
-| `trusteed_receipt_status` | varchar(16) nulable   | `PENDING`, `ISSUED`, `VERIFIED`                     |
+| Columna                      | Tipo                  | Descripción                                                                               |
+| ---------------------------- | --------------------- | ----------------------------------------------------------------------------------------- |
+| `trusteed_receipt_uri`       | varchar(1024) nulable | URI del TrustReceipt. Inmutable una vez establecido                                       |
+| `trusteed_receipt_status`    | varchar(16) nulable   | `signed` cuando hay una URI de recibo guardada; vacío en otro caso                        |
+| `trusteed_browser_signature` | text nulable          | Traza de la comprobación Web Bot Auth (JSON: status, provider, keyId, source, verifiedAt) |
 
 ---
 
 ## 4. Eventos y Observadores
 
-| Evento Magento                            | Clase Observador                  | Propósito                                                                                                                                                 |
-| ----------------------------------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sales_order_save_after`                  | `SalesOrderSaveAfter`             | Encola eventos `order.created`, `order.fulfilled`, `order.refunded`, `order.cancelled` según transiciones de estado del pedido                            |
-| `sales_order_creditmemo_save_after`       | `SalesCreditmemoSaveAfter`        | Encola `order.refunded` para reembolsos parciales                                                                                                         |
-| `sales_model_service_quote_submit_before` | `CheckoutSubmitBefore`            | Cumplimiento pre-pedido: verifica el token del agente, llama a `/v1/rules/evaluate`, aplica congelación HITL (R043) o lanza `LocalizedException` en BLOCK |
-| `sales_order_payment_failed`              | `SalesOrderPaymentFailedObserver` | Encola señal `order.payment_failed` para el seguimiento de fallos de pago R011                                                                            |
-| `sales_order_shipment_save_after`         | `ShipmentSaveAfter`               | Encola `order.fulfilled` cuando se crea un envío                                                                                                          |
+| Evento Magento                                                     | Clase Observador                  | Propósito                                                                                                                                                 |
+| ------------------------------------------------------------------ | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sales_order_save_after`                                           | `SalesOrderSaveAfter`             | Encola eventos `order_created`, `order_completed`, `order_refunded` y `order_cancelled` según el estado del pedido                                        |
+| `sales_order_creditmemo_save_after`                                | `SalesCreditmemoSaveAfter`        | Encola `order_refunded` para reembolsos parciales                                                                                                         |
+| `sales_model_service_quote_submit_before`                          | `CheckoutSubmitBefore`            | Cumplimiento pre-pedido: verifica el token del agente, llama a `/v1/rules/evaluate`, aplica congelación HITL (R043) o lanza `LocalizedException` en BLOCK |
+| `sales_order_payment_failed`                                       | `SalesOrderPaymentFailedObserver` | Hace POST directo a `/api/v1/checkout-failures` (no pasa por la bandeja) para el seguimiento de fallos de pago R011                                       |
+| `sales_order_shipment_save_after`                                  | `ShipmentSaveAfter`               | Encola `order_fulfilled` cuando se crea un envío                                                                                                          |
+| `controller_action_predispatch` (frontend)                         | `BrowserSignaturePredispatch`     | Verifica las firmas Web Bot Auth de las peticiones de agentes de navegador y recuerda una verificada para el carrito                                      |
+| `admin_system_config_changed_section_trusteed_general` (adminhtml) | `PolicyPagesConfigSaved`          | Envía las direcciones de las páginas de política al guardar la configuración                                                                              |
 
 ### Plugins
 
-| Clase Plugin              | Objetivo                                     | Método | Tipo   | Propósito                                                                                               |
-| ------------------------- | -------------------------------------------- | ------ | ------ | ------------------------------------------------------------------------------------------------------- |
-| `OrderRepositoryPlugin`   | `Magento\Sales\Api\OrderRepositoryInterface` | `get`  | after  | Carga los atributos de extensión `trusteed_receipt_uri` y `trusteed_receipt_status` al cargar el pedido |
-| `OrderExtensionAttribute` | `Magento\Sales\Api\OrderRepositoryInterface` | `save` | around | Persiste los atributos de extensión al guardar el pedido                                                |
+| Clase Plugin              | Objetivo                                     | Método                   | Tipo           | Propósito                                                                                                                 |
+| ------------------------- | -------------------------------------------- | ------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `OrderRepositoryPlugin`   | `Magento\Sales\Api\OrderRepositoryInterface` | `save`, `get`, `getList` | after          | `save`: escribe la URI del recibo una sola vez y marca el estado `signed`; `get`/`getList`: cargan ambos atributos        |
+| `OrderExtensionAttribute` | `Magento\Sales\Model\Order\Payment`          | `placeOrder`             | around + after | Garantiza que existe el contenedor de atributos de extensión y copia a los datos del pedido una URI de recibo ya presente |
 
 ---
 
 ## 5. Trabajos Cron
 
-Ambos trabajos están en el grupo cron `default` y se ejecutan cada minuto.
+Los cuatro trabajos están en el grupo cron `default`. Los dos siguientes se ejecutan cada minuto; `trusteed_report_capabilities`, cada hora (minuto 17), y `trusteed_report_policy_pages`, cada día a las 03:41.
 
 ### `trusteed_webhook_drain`
 
@@ -206,33 +219,36 @@ Para conceder a un rol personalizado acceso a las páginas de Trusteed, añada
 
 **Nombre frontal:** `trusteed` (definido en `etc/adminhtml/routes.xml`)
 
-| Patrón URL                        | Controlador                                  | Descripción                      |
-| --------------------------------- | -------------------------------------------- | -------------------------------- |
-| `/trusteed/dashboard/index`       | `Controller/Adminhtml/Dashboard/Index`       | Host SPA del panel               |
-| `/trusteed/health/index`          | `Controller/Adminhtml/Health/Index`          | SPA de salud de la tienda        |
-| `/trusteed/ventas/index`          | `Controller/Adminhtml/Ventas/Index`          | SPA de ventas de agentes         |
-| `/trusteed/agentes/index`         | `Controller/Adminhtml/Agentes/Index`         | SPA de directorio de agentes     |
-| `/trusteed/reglas/index`          | `Controller/Adminhtml/Reglas/Index`          | SPA de reglas                    |
-| `/trusteed/pagos/index`           | `Controller/Adminhtml/Pagos/Index`           | SPA de métodos de pago           |
-| `/trusteed/seguridad/index`       | `Controller/Adminhtml/Seguridad/Index`       | SPA de seguridad                 |
-| `/trusteed/ajustes/index`         | `Controller/Adminhtml/Ajustes/Index`         | SPA de ajustes                   |
-| `/trusteed/setup/wizard`          | `Controller/Adminhtml/Setup/Wizard`          | Asistente de Configuración       |
-| `/trusteed/setup/save`            | `Controller/Adminhtml/Setup/Save`            | Acción de guardado del asistente |
-| `/trusteed/setup/introspecttoken` | `Controller/Adminhtml/Setup/IntrospectToken` | Introspección de token AJAX      |
-| `/trusteed/token/issue`           | `Controller/Adminhtml/Token/Issue`           | Emite token embebido (POST)      |
-| `/trusteed/support/submit`        | `Controller/Adminhtml/Support/Submit`        | Envío de formulario de soporte   |
+| Patrón URL                        | Controlador                                  | Descripción                                             |
+| --------------------------------- | -------------------------------------------- | ------------------------------------------------------- |
+| `/trusteed/dashboard/index`       | `Controller/Adminhtml/Dashboard/Index`       | Host SPA del panel                                      |
+| `/trusteed/health/index`          | `Controller/Adminhtml/Health/Index`          | SPA de salud de la tienda                               |
+| `/trusteed/ventas/index`          | `Controller/Adminhtml/Ventas/Index`          | SPA de ventas de agentes                                |
+| `/trusteed/agentes/index`         | `Controller/Adminhtml/Agentes/Index`         | SPA de directorio de agentes                            |
+| `/trusteed/reglas/index`          | `Controller/Adminhtml/Reglas/Index`          | SPA de reglas                                           |
+| `/trusteed/pagos/index`           | `Controller/Adminhtml/Pagos/Index`           | SPA de métodos de pago                                  |
+| `/trusteed/seguridad/index`       | `Controller/Adminhtml/Seguridad/Index`       | SPA de seguridad (fuera del menú)                       |
+| `/trusteed/agentreadiness/index`  | `Controller/Adminhtml/Agentreadiness/Index`  | «¿Pueden comprar aquí los agentes IA?» (fuera del menú) |
+| `/trusteed/protection/activate`   | `Controller/Adminhtml/Protection/Activate`   | «Activar mi protección» (POST)                          |
+| `/trusteed/ajustes/index`         | `Controller/Adminhtml/Ajustes/Index`         | SPA de ajustes                                          |
+| `/trusteed/setup/wizard`          | `Controller/Adminhtml/Setup/Wizard`          | Asistente de Configuración                              |
+| `/trusteed/setup/save`            | `Controller/Adminhtml/Setup/Save`            | Acción de guardado del asistente                        |
+| `/trusteed/setup/introspecttoken` | `Controller/Adminhtml/Setup/IntrospectToken` | Introspección de token AJAX                             |
+| `/trusteed/token/issue`           | `Controller/Adminhtml/Token/Issue`           | Emite token embebido (POST)                             |
+| `/trusteed/support/submit`        | `Controller/Adminhtml/Support/Submit`        | Envío de formulario de soporte                          |
 
 ---
 
 ## 8. Rutas de Frontend
 
-**Nombre frontal:** `nlweb` (definido en `etc/frontend/routes.xml` — tanto el `id` de la
-ruta como el `frontName` son `nlweb`; no existe ninguna ruta de frontend `trusteed`)
+**Nombres frontales:** `nlweb` y `trusteed` (los dos en `etc/frontend/routes.xml`)
 
-| Patrón URL                     | Controlador                        | Descripción                                        |
-| ------------------------------ | ---------------------------------- | -------------------------------------------------- |
-| `/nlweb/products/index`        | `Controller/Products/Index`        | Endpoint de búsqueda de productos NLWeb (proxiado) |
-| `/nlweb/wellknown/mcpmanifest` | `Controller/Wellknown/McpManifest` | Devuelve el JSON del manifiesto MCP                |
+| Patrón URL                     | Controlador                                               | Descripción                                        |
+| ------------------------------ | --------------------------------------------------------- | -------------------------------------------------- |
+| `/nlweb/products/index`        | `Controller/Products/Index`                               | Endpoint de búsqueda de productos NLWeb (proxiado) |
+| `/nlweb/wellknown/mcpmanifest` | `Controller/Wellknown/McpManifest`                        | Devuelve el JSON del manifiesto MCP                |
+| `/trusteed/webmcp/checkout`    | `Controller/Webmcp/Checkout`                              | Backend de las herramientas de checkout WebMCP     |
+| `/.well-known/ucp`             | `Controller/Wellknown/UcpProfile` (vía `WellKnownRouter`) | Perfil UCP de la tienda, en caché 5 min            |
 
 `/.well-known/mcp.json` es la URL canónica del manifiesto y la que usan los agentes. **No**
 se llega a ella a través del `frontName` `nlweb`: la resuelve `Router/WellKnownRouter.php`,
@@ -275,7 +291,7 @@ Verifica tokens JWT de agente firmados con Ed25519:
 
 1. Analiza la cabecera/payload del JWT (decodificación base64url directa sin librería)
 2. Busca la clave pública del agente en el snapshot (`getDidResolver`)
-3. Verifica la firma Ed25519 usando `sodium_crypto_sign_verify_detached` (o fallback `paragonie/sodium_compat`)
+3. Verifica la firma Ed25519 usando `sodium_crypto_sign_verify_detached` (se requiere `ext-sodium`; `paragonie/sodium_compat` no es una dependencia declarada)
 4. Valida las claims `exp`, `iat`, `iss`, `aud`
 5. Llama a `consumeNonce` para protección contra replay
 
@@ -501,13 +517,15 @@ Notas sobre la forma real:
 
 El módulo añade atributos de extensión a `Magento\Sales\Api\Data\OrderInterface`:
 
-| Atributo                  | Tipo   | Descripción                                         |
-| ------------------------- | ------ | --------------------------------------------------- |
-| `trusteed_receipt_uri`    | string | URI del TrustReceipt                                |
-| `trusteed_receipt_status` | string | Estado del recibo (`PENDING`, `ISSUED`, `VERIFIED`) |
+| Atributo                  | Tipo   | Descripción                                                        |
+| ------------------------- | ------ | ------------------------------------------------------------------ |
+| `trusteed_receipt_uri`    | string | URI del TrustReceipt                                               |
+| `trusteed_receipt_status` | string | `signed` cuando hay una URI de recibo guardada; vacío en otro caso |
 
 Definidos en `etc/extension_attributes.xml`. Cargados/guardados mediante
 `Plugin/Sales/OrderExtensionAttribute.php` y `Plugin/Repository/OrderRepositoryPlugin.php`.
+
+El módulo no obtiene la URI por sí mismo: solo la guarda cuando un pedido se guarda por el repositorio con el atributo de extensión rellenado.
 
 ---
 
@@ -516,28 +534,28 @@ Definidos en `etc/extension_attributes.xml`. Cargados/guardados mediante
 El módulo realiza llamadas HTTPS salientes a la API de Trusteed. Todas las llamadas
 requieren HTTPS y son validadas por `ApiBaseUrlValidator` (guardia SSRF).
 
-| Método | Ruta                                                      | Cuándo                                              | Autenticación                                            | Timeout |
-| ------ | --------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------- | ------- |
-| `POST` | `/v1/rules/evaluate`                                      | En cada intento de pago                             | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
-| `GET`  | `/v1/rules/snapshot/<merchantId>`                         | Por fallo de caché de solicitud                     | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
-| `POST` | `/v1/agent-events/nonce-consume`                          | Tras la verificación del token                      | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
-| `GET`  | `/.well-known/jwks.json`                                  | Verificación de la firma del snapshot               | ninguna (claves públicas)                                | 5 s     |
-| `POST` | `/api/v1/webhook/magento/<connectionId>`                  | Entrega de la bandeja de salida                     | `X-Trusteed-Signature` (HMAC)                            | 10 s    |
-| `POST` | `/api/v1/internal/magento/lag-heartbeat`                  | Cada minuto (cron de monitor de latencia)           | `X-Internal-Auth` (HMAC)                                 | 10 s    |
-| `POST` | `/api/v1/internal/magento/event`                          | Parche de datos del evento de instalación           | `X-Internal-Auth` (HMAC)                                 | 10 s    |
-| `POST` | `/api/v1/internal/magento/manifest/sign`                  | Construcción del manifiesto (firma remota, ADR-050) | `X-Internal-Auth` (HMAC)                                 | 5 s     |
-| `POST` | `/api/v1/enforcement/capabilities`                        | Una vez por versión del juego de capacidades        | `X-Internal-Auth` (HMAC)                                 | 3 s     |
-| `POST` | `/api/v1/auth/introspect`                                 | Introspección de token del asistente                | token bearer bajo prueba                                 | 5 s     |
-| `POST` | `/platform/magento/validate-connect-token`                | Conexión del Asistente de Configuración             | token de conexión                                        | 5 s     |
-| `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Render de la pestaña de salud                       | `X-Trusteed-Signature` (HMAC)                            | 6 s     |
-| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido                        | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
-| `POST` | `/api/v1/checkout-failures`                               | Observador de pago fallido                          | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
-| `GET`  | `/api/v1/checkout-failures/count`                         | Señales de historial del agente                     | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
-| `GET`  | `/api/v1/agents/<agentIdHash>/cross-merchant-abuse-check` | Señales de historial del agente                     | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
-| `GET`  | `/api/v1/merchants/<merchantId>/disputes/count`           | Señales de historial del agente                     | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
-| `GET`  | `/api/v1/health`                                          | Sonda de alcance de `ApiBaseUrlValidator`           | ninguna                                                  | 5 s     |
-| `POST` | `/v1/embed/magento/issue-token`                           | Emisión de token del SPA de administración          | `X-Embed-Magento-Secret` (secreto de embed por conexión) | 10 s    |
-| `POST` | `/v1/embed/support/report`                                | «Enviar diagnóstico» del administrador              | `Authorization: Bearer` (token de integración)           | 10 s    |
+| Método | Ruta                                                      | Cuándo                                                                                                                       | Autenticación                                            | Timeout |
+| ------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------- |
+| `POST` | `/v1/rules/evaluate`                                      | En cada intento de pago                                                                                                      | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
+| `GET`  | `/v1/rules/snapshot/<merchantId>`                         | Por fallo de caché de solicitud                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
+| `POST` | `/v1/agent-events/nonce-consume`                          | Tras la verificación del token                                                                                               | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
+| `GET`  | `/.well-known/jwks.json`                                  | Verificación de la firma del snapshot                                                                                        | ninguna (claves públicas)                                | 5 s     |
+| `POST` | `/api/v1/webhook/magento/<connectionId>`                  | Entrega de la bandeja de salida                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 10 s    |
+| `POST` | `/api/v1/internal/magento/lag-heartbeat`                  | Cada minuto (cron de monitor de latencia)                                                                                    | `X-Internal-Auth` (HMAC)                                 | 10 s    |
+| `POST` | `/api/v1/internal/magento/event`                          | Parche de datos del evento de instalación                                                                                    | `X-Internal-Auth` (HMAC)                                 | 10 s    |
+| `POST` | `/api/v1/internal/magento/manifest/sign`                  | Construcción del manifiesto (firma remota, ADR-050)                                                                          | `X-Internal-Auth` (HMAC)                                 | 5 s     |
+| `POST` | `/api/v1/enforcement/capabilities`                        | Una vez por versión del juego de capacidades                                                                                 | `X-Internal-Auth` (HMAC)                                 | 3 s     |
+| `POST` | `/api/v1/auth/introspect`                                 | Introspección de token del asistente                                                                                         | token bearer bajo prueba                                 | 5 s     |
+| `POST` | `/platform/magento/validate-connect-token`                | Conexión del Asistente de Configuración                                                                                      | token de conexión                                        | 5 s     |
+| `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Render de la pestaña de salud                                                                                                | `X-Trusteed-Signature` (HMAC)                            | 6 s     |
+| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido (el observador existe pero no está registrado en events.xml: esta llamada no se hace en 1.3.23) | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
+| `POST` | `/api/v1/checkout-failures`                               | Observador de pago fallido                                                                                                   | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
+| `GET`  | `/api/v1/checkout-failures/count`                         | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
+| `GET`  | `/api/v1/agents/<agentIdHash>/cross-merchant-abuse-check` | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
+| `GET`  | `/api/v1/merchants/<merchantId>/disputes/count`           | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
+| `GET`  | `/api/v1/health`                                          | Sonda de alcance de `ApiBaseUrlValidator`                                                                                    | ninguna                                                  | 5 s     |
+| `POST` | `/v1/embed/magento/issue-token`                           | Emisión de token del SPA de administración                                                                                   | `X-Embed-Magento-Secret` (secreto de embed por conexión) | 10 s    |
+| `POST` | `/v1/embed/support/report`                                | «Enviar diagnóstico» del administrador                                                                                       | `Authorization: Bearer` (token de integración)           | 10 s    |
 
 **Los timeouts no son uniformes** — cambian según quién llama, tal como se lista arriba:
 `EnforcementClient` y `ApiBaseUrlValidator` usan 5 s, `Manifest\Builder` 5 s

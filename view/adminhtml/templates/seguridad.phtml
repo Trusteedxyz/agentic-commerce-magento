@@ -53,8 +53,8 @@ $signed = $block->getGuaranteeKey() === 'signed';
         <?php
         $garantias = [
             $signed
-                ? ['🔐', __('Every order is digitally signed'), __('Each agent order carries a cryptographic signature that proves it has not been tampered with.')]
-                : ['🔐', __('Orders will be signed once you activate your protection'), __('Activate your protection from Home so that each agent order carries a cryptographic signature.')],
+                ? ['🔐', __('Purchases through the Trusteed MCP checkout are signed'), __('When an agent completes a purchase through the Trusteed MCP checkout, Trusteed issues a signed receipt of it. Orders that do not go through that checkout get no receipt.')]
+                : ['🔐', __('Purchases through the Trusteed MCP checkout will be signed once you activate your protection'), __('Activate your protection from Home so that purchases an agent completes through the Trusteed MCP checkout get a signed receipt.')],
             ['🔒', __('The connection uses encrypted HTTPS'), __('All communication between Magento and Trusteed is encrypted. Nobody can intercept it.')],
             ['👤', __('Your customers\' data does not leave Magento'), __('Trusteed does not store or transmit the emails, phone numbers or addresses of your shoppers.')],
             ['🚨', __('Alerts on suspicious behaviour'), __('If an agent tries something odd (many orders in a short time, unusual prices…), Trusteed blocks it automatically.')],

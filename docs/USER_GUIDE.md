@@ -1,6 +1,6 @@
 # User Guide — Trusteed Agentic Commerce for Magento 2
 
-Version 1.2.1
+Version 1.3.23
 
 ---
 
@@ -11,15 +11,14 @@ Version 1.2.1
 3. [Admin Dashboard](#3-admin-dashboard)
 4. [My Sales (Mis ventas)](#4-my-sales-mis-ventas)
 5. [Who I Sell To (A quién le vendo)](#5-who-i-sell-to-a-quién-le-vendo)
-6. [My Rules (Mis Reglas)](#6-my-rules-mis-reglas)
+6. [My Rules (Mis reglas)](#6-my-rules-mis-reglas)
 7. [Payment Methods (Métodos de pago)](#7-payment-methods-métodos-de-pago)
 8. [Security (Seguridad)](#8-security-seguridad)
 9. [Settings (Ajustes)](#9-settings-ajustes)
 10. [Trust Receipts](#10-trust-receipts)
 11. [Viewing Agent Orders in Standard Magento](#11-viewing-agent-orders-in-standard-magento)
-12. [Understanding the Trust Receipt Badge](#12-understanding-the-trust-receipt-badge)
-13. [HITL — Human-in-the-Loop Approvals](#13-hitl--human-in-the-loop-approvals)
-14. [Frequently Asked Questions](#14-frequently-asked-questions)
+12. [HITL — Human-in-the-Loop Approvals](#12-hitl--human-in-the-loop-approvals)
+13. [Frequently Asked Questions](#13-frequently-asked-questions)
 
 ---
 
@@ -32,9 +31,9 @@ their AI assistant to "buy a blue widget from [your store]", the agent:
 1. Discovers your store via the MCP manifest at `/.well-known/mcp.json`
 2. Browses your catalog and adds items to a cart
 3. Validates the order against your rules (price limits, allowed agents, HITL thresholds)
-4. Completes the purchase and receives a cryptographically signed Trust Receipt
+4. Completes the purchase. If it went through Trusteed's MCP checkout and your protection is activated, Trusteed issues a signed receipt for it
 
-Every step is logged, auditable, and controllable from the **Trusteed** admin menu.
+You control the rules and see agent activity from the **Trusteed** admin menu.
 
 ---
 
@@ -46,26 +45,26 @@ Customer → AI Agent → MCP Discovery → Your Magento Store
                     Trusteed Rule Engine
                               ↓
                     Order Created in Magento
-                              ↓
-                    Trust Receipt (signed)
 ```
+
+When the purchase went through Trusteed's MCP checkout and your protection is activated, Trusteed also issues a signed receipt.
 
 **Key concepts:**
 
-| Term                 | Meaning                                                                         |
-| -------------------- | ------------------------------------------------------------------------------- |
-| **Agent**            | An AI assistant (Claude, ChatGPT, etc.) acting on behalf of a customer          |
-| **MCP**              | Model Context Protocol — the open standard agents use to interact with stores   |
-| **Trust Receipt**    | A signed proof of each agent purchase made over MCP through Trusteed (Ed25519)  |
-| **Rule**             | A merchant-defined constraint (max order value, allowed agents, HITL threshold) |
-| **HITL**             | Human-in-the-Loop — orders above a threshold require your manual approval       |
-| **Enforcement mode** | `observe` = log only; `enforce` = block orders that violate rules               |
+| Term                 | Meaning                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **Agent**            | An AI assistant (Claude, ChatGPT, etc.) acting on behalf of a customer                                                   |
+| **MCP**              | Model Context Protocol — the open standard agents use to interact with stores                                            |
+| **Trust Receipt**    | A signed record of an agent purchase completed through Trusteed's MCP checkout, issued once your protection is activated |
+| **Rule**             | A merchant-defined constraint (max order value, allowed agents, HITL threshold)                                          |
+| **HITL**             | Human-in-the-Loop — rule R043 pauses an agent purchase until you approve or reject it (optionally only from an amount)   |
+| **Enforcement mode** | `observe` = log only; `enforce` = block orders that violate rules                                                        |
 
 ---
 
 ## 3. Admin Dashboard
 
-**Path:** Trusteed → Inicio
+**Path:** Trusteed → Home
 
 The dashboard is your starting point. It shows:
 
@@ -75,37 +74,31 @@ The dashboard is your starting point. It shows:
 
 ### Connection banner states
 
-| Banner                          | Meaning                                                     |
-| ------------------------------- | ----------------------------------------------------------- |
-| Green "Your store is connected" | Store is live and receiving agent traffic                   |
-| Yellow "Connection pending"     | Setup Wizard not completed — go to Trusteed → Configuración |
-| Red "Store disconnected"        | API credentials invalid or Trusteed API unreachable         |
+| Banner                          | Meaning                                                   |
+| ------------------------------- | --------------------------------------------------------- |
+| Green "Your store is connected" | Store is live and receiving agent traffic                 |
+| Yellow "Connection pending"     | Setup not completed — go to Trusteed → Connect your store |
+| Red "Store disconnected"        | API credentials invalid or Trusteed API unreachable       |
 
 ---
 
 ## 4. My Sales (Mis ventas)
 
-**Path:** Trusteed → Mis ventas
+**Path:** Trusteed → My sales
 
-This section shows all orders placed by AI agents in your store. It has four tabs:
+This section shows your store's orders and what your agents are doing. It has five tabs:
 
 ### My orders tab
 
-Lists agent-placed orders with:
+Lists all the orders of your store, from people and from agents, with the channel (Agent · MCP / UCP / ACP / WebMCP / in-browser payment). Columns: Order no., Channel, Status, Total, Who bought, Date.
 
-- Order number (links to standard Magento order view)
-- Agent identity (AI platform + customer)
-- Order total
-- Trust Receipt status (PENDING / ISSUED / VERIFIED)
-- Date
-
-Orders placed by agents appear here **and** in the standard **Sales → Orders** list.
+Every order appears here **and** in the standard **Sales → Orders** list.
 They are normal Magento orders — they go through your standard fulfillment workflow.
 
 ### AI sales tab
 
-Aggregate metrics: total revenue from agent orders, average order value, top
-products purchased by agents.
+The signed receipts of purchases agents completed through Trusteed's MCP checkout: listed with their
+status, readable field by field and downloadable as a ZIP.
 
 ### Keys tab
 
@@ -117,11 +110,15 @@ is scoped to a specific agent platform and can be revoked individually.
 A per-order audit trail showing every rule evaluation, token verification, and
 enforcement decision for each agent order.
 
+### To approve tab
+
+Agent purchases paused by rule R043, waiting for you to approve or reject them (see §12).
+
 ---
 
 ## 5. Who I Sell To (A quién le vendo)
 
-**Path:** Trusteed → Agentes
+**Path:** Trusteed → Agents
 
 Manage which AI agents are allowed to purchase in your store.
 
@@ -149,13 +146,13 @@ are not affected.
 | `unverified` | Agent identified itself but token could not be cryptographically verified |
 | `anonymous`  | No agent identity presented                                               |
 
-You can configure minimum trust levels in **Mis Reglas**.
+You can configure minimum trust levels in **My rules**.
 
 ---
 
-## 6. My Rules (Mis Reglas)
+## 6. My Rules (Mis reglas)
 
-**Path:** Trusteed → Reglas
+**Path:** Trusteed → My rules
 
 Rules define how agent orders are evaluated before they are placed. Each rule can
 be in `observe` mode (log only) or `enforce` mode (block violations).
@@ -173,7 +170,7 @@ be in `observe` mode (log only) or `enforce` mode (block violations).
 | R032      | Category Blocklist               | Blocks agent purchases in categories you list (alcohol, tobacco, weapons, adult)        |
 | R035      | Max Order Value                  | Caps the total amount of an agent order, taxes and shipping included                    |
 | R042      | Max Orders Per Agent Per Day     | Caps successful orders per agent per 24 h — complements R011, which counts failures     |
-| R043      | Agent Checkout Approval Required | Requires your manual approval for **every** agent order via the HITL flow               |
+| R043      | Agent Checkout Approval Required | Pauses an agent purchase until you approve it (HITL), optionally only from an amount    |
 
 Codes and names above are the canonical ones. A rule code means the same thing on
 every platform, so `R035` is the amount cap everywhere — do not read a code by its
@@ -188,38 +185,28 @@ configure most often.
 
 ### Switching a rule to enforce mode
 
-1. Navigate to **Trusteed → Reglas**
+1. Navigate to **Trusteed → My rules**
 2. Click the rule you want to enforce
 3. Toggle **Mode** from `observe` to `enforce`
 4. Click **Save**
 
 > **Tip:** Start with all rules in `observe` mode for at least 7 days. Review the
-> audit log in **Mis ventas → Audit** to understand how many orders would have been
+> audit log in **My sales → Audit** to understand how many orders would have been
 > affected before switching to `enforce`.
 
 ---
 
 ## 7. Payment Methods (Métodos de pago)
 
-**Path:** Trusteed → Métodos de pago
+**Path:** Trusteed → Payment methods
 
-Configure the order in which Trusteed attempts to charge agent orders:
-
-1. **Primary method** — tried first (e.g., x402 micropayment protocol)
-2. **Fallback method** — tried if the primary fails (e.g., stored card on file)
-
-When an agent places an order, Trusteed tries the primary method. If it fails, it
-falls back to the next method in sequence. If all methods fail, the order is not
-created.
-
-> **To change your payment method order**, contact Trusteed support at
-> support@trusteed.xyz or access the main portal at trusteed.xyz/dashboard.
+Here you connect and turn on the payment rails you accept from agents, with your own credentials; you can also turn each one off or disconnect it at any time. The money goes to your account and Trusteed does not touch it. x402: in testing (no real money).
 
 ---
 
 ## 8. Security (Seguridad)
 
-**Path:** Trusteed → Seguridad
+**Path:** Trusteed → Trust, Security tab.
 
 The Security page gives you visibility and control over who accesses your store.
 
@@ -231,29 +218,17 @@ A chronological record of every agent interaction:
 - Agent identity
 - Action (browse / add-to-cart / checkout / payment)
 - Rule evaluation outcome (ALLOW / BLOCK / ESCALATE)
-- Trust Receipt ID (for completed orders)
-
-### Anomaly alerts
-
-Trusteed monitors agent behavior patterns and alerts you when:
-
-- An agent attempts unusually high-value orders
-- The same agent retries a blocked order multiple times
-- An unknown agent platform attempts access
+- Trust Receipt ID (when the purchase has a receipt)
 
 ### Webhook status
 
-Shows the health of the webhook delivery pipeline:
-
-- Outbox depth (pending deliveries)
-- Last successful delivery timestamp
-- Delivery error rate
+The webhook queue status is shown on **Trusteed → Trust**.
 
 ---
 
 ## 9. Settings (Ajustes)
 
-**Path:** Trusteed → Ajustes
+**Path:** Trusteed → Settings
 
 ### Enforcement system failure mode
 
@@ -283,102 +258,58 @@ See [Payment Methods](#7-payment-methods-métodos-de-pago).
 
 ## 10. Trust Receipts
 
-**Path:** Trust Receipts → Verify Receipt
+**Path:** Trusteed → My sales → AI sales
 
-Trust Receipts are cryptographically signed proofs of agent transactions. They use
-Ed25519 signatures (RFC 8037) and are issued by the Trusteed API after each
-successful agent order.
+When an agent completes a purchase through Trusteed's MCP checkout in a store with protection activated
+(**Trusteed → Home → Activate my protection**), Trusteed issues a signed receipt for it. Not every order
+gets one: other purchase routes (ACP REST, WebMCP, in-browser payment, an ordinary checkout) are measured
+separately, and nothing is signed before you activate your protection.
 
-### What a Trust Receipt contains
+A receipt is a signed record of what happened and of what your rules decided. On its own it does not prove
+payment or who is right in a dispute, and it is not a qualified electronic signature or timestamp.
 
-- Order ID and amount
-- Agent identity (DID)
-- Merchant identity
-- Timestamp
-- Payment method used
-- Cryptographic signature
+### Checking a receipt
 
-### Verifying a receipt
+This module does not include a receipt verifier and adds no "Trust Receipts" menu to Magento. To check a
+receipt offline, use Trusteed's open-source verifiers: `@trusteed/verifier` (npm) or `trusteed-verifier` (PyPI).
 
-1. Navigate to **Trust Receipts → Verify Receipt**
-2. Paste the JWS string from a customer's receipt
-3. Click **Verify**
-
-Results:
-
-- **VERIFIED** — signature is valid, receipt is authentic and untampered
-- **INVALID** — signature does not match; receipt may have been altered
-- **INDETERMINATE** — verification could not complete (e.g., JWKS endpoint unreachable)
-
-### Self-Test
-
-**Trust Receipts → Self-Test** runs the built-in conformance suite against your
-installation to confirm the verifier is working correctly with known test vectors.
-
-### Audit Log
-
-**Trust Receipts → Audit Log** shows every verification attempt with verdict,
-latency, and the admin user who performed the verification.
+> **The Magento receipt verifier is a separate module, planned and not yet published.**
 
 ---
 
 ## 11. Viewing Agent Orders in Standard Magento
 
 Agent orders are normal Magento orders and appear in **Sales → Orders** alongside
-human-placed orders. They are distinguished by:
-
-- The **Trusteed** label in the order source column
-- The `trusteed_receipt_uri` field visible in the order detail page
+human-placed orders. They are not marked in the order grid or on the order page. The module stores the receipt address, when there is one, in the `trusteed_receipt_uri` column of `sales_order`, readable through the REST API as an order extension attribute.
 
 You fulfill, invoice, and ship agent orders exactly as you would any other order.
-When you ship an order, Trusteed is automatically notified via the webhook outbox.
+When you ship an order, Trusteed is automatically notified via the webhook outbox. (Magento cron must be running.)
 
 ---
 
-## 12. Understanding the Trust Receipt Badge
+## 12. HITL — Human-in-the-Loop Approvals
 
-On the order detail page (**Sales → Orders → [Order]**), a Trust Receipt badge
-shows the receipt status:
-
-| Badge        | Meaning                                                   |
-| ------------ | --------------------------------------------------------- |
-| **PENDING**  | Order created; receipt not yet issued by Trusteed         |
-| **ISSUED**   | Receipt issued and URI stored on the order                |
-| **VERIFIED** | Receipt has been verified via the Trust Receipts verifier |
-
-The badge links directly to the Trust Receipts → Verify Receipt page with the
-receipt URI pre-populated.
-
----
-
-## 13. HITL — Human-in-the-Loop Approvals
-
-When rule **R043** is active in `enforce` mode and an agent order exceeds your
-configured HITL threshold, the order is not created automatically. Instead:
+When rule **R043** is on in `enforce` mode, an agent purchase that it covers (all of them, or only those
+from the amount you set) is not created automatically. Instead:
 
 1. The agent receives a "pending merchant approval" response
-2. The order appears in **Trusteed → Mis ventas** with status **HITL_PENDING**
-3. You receive a notification in the Magento admin notification bell
+2. The purchase appears in **Trusteed → My sales → To approve**, with the time left before it expires
 
-### Approving a pending order
+### Approving a pending purchase
 
-1. Open **Trusteed → Mis ventas**
-2. Click the order with status **HITL_PENDING**
-3. Review the order details and agent identity
-4. Click **Approve** to create the order, or **Reject** to cancel it
+1. Open **Trusteed → My sales → To approve**
+2. Review the purchase and the agent
+3. Click **Approve** or **Reject**
 
-Approved orders proceed through normal Magento order processing. Rejected orders
-are logged in the audit trail and the agent is notified.
+If it expires, the agent has to start again.
 
-### Configuring the HITL threshold
+### Configuring the threshold
 
-The threshold is configured in your Trusteed account dashboard at
-[trusteed.xyz/dashboard/agent-trust](https://trusteed.xyz/dashboard/agent-trust).
-It is applied globally across all platforms that connect to your store.
+Set the amount and the approval validity in **Trusteed → My rules**, rule R043.
 
 ---
 
-## 14. Frequently Asked Questions
+## 13. Frequently Asked Questions
 
 **Q: Do agent orders count toward my Magento analytics and reports?**
 
@@ -387,8 +318,7 @@ Yes. Agent orders are standard Magento orders and appear in all standard reports
 
 **Q: Can agents apply discount codes?**
 
-Only discount codes that have been explicitly allowlisted in your Trusteed rules.
-By default, agents cannot apply arbitrary coupon codes (rule `R017.coupon-discount-anomaly`).
+Yes, like any customer. Rule **R017** (detect repeated discount searching) can block an agent that keeps trying codes; it does not keep a list of allowed codes.
 
 **Q: What happens to agent orders if Trusteed is down?**
 
@@ -398,15 +328,13 @@ until connectivity is restored.
 
 **Q: Can I limit which products agents can purchase?**
 
-Yes — configure rule **R032 (Category Blocklist)** in **Mis Reglas**. It blocks the
+Yes — configure rule **R032 (Category Blocklist)** in **My rules**. It blocks the
 categories you list. (`R007` is a different rule: it blocks agents carrying a
 cross-merchant abuse signal.)
 
 **Q: How are agent payments handled?**
 
-Agents pay using the methods configured in **Métodos de pago**. The most common
-method is the x402 micropayment protocol, which allows agents to pay on behalf of
-customers using pre-authorized payment credentials.
+Agents pay with your store's own payment methods, through your normal Magento checkout. Trusteed never handles your money or card numbers. x402 digital-currency payments are in testing (no real money).
 
 **Q: Is my customer data shared with AI agents?**
 
@@ -416,5 +344,5 @@ to what is necessary for the customer to receive their purchase confirmation.
 
 **Q: How do I get a support case reviewed?**
 
-Email support@trusteed.xyz with your Store ID (visible on **Trusteed → Inicio**),
+Email support@trusteed.xyz with your Store ID (visible on **Trusteed → Home**),
 the order ID or Trust Receipt URI, and a description of the issue.

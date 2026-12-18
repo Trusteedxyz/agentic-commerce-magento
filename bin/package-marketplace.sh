@@ -35,11 +35,13 @@ zip -r "${PACKAGE_PATH}" . \
   --exclude "*.lock" \
   --exclude ".git/*" \
   --exclude ".gitignore" \
+  --exclude ".gitattributes" \
   --exclude "bin/package-marketplace.sh" \
   --exclude "composer-unit-test.json" \
   --exclude "composer-unit-test.lock" \
   --exclude "phpunit.xml" \
   --exclude "Test/*" \
+  --exclude "docs/pdf/*" \
   --exclude "node_modules/*" \
   --exclude "*.DS_Store" \
   --exclude "__MACOSX/*"
