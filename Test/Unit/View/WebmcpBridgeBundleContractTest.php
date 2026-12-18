@@ -6,7 +6,7 @@ namespace Trusteed\AgenticCommerce\Test\Unit\View;
 
 use PHPUnit\Framework\TestCase;
 
-/** El puente WebMCP empaquetado (0.2.1) no coloca pedidos: sin llamadas a payment-information. */
+/** El puente WebMCP empaquetado (0.2.2) no coloca pedidos: sin llamadas a payment-information. */
 final class WebmcpBridgeBundleContractTest extends TestCase
 {
     private function bundle(): string
@@ -21,10 +21,10 @@ final class WebmcpBridgeBundleContractTest extends TestCase
         self::assertSame(0, substr_count($this->bundle(), '/order'));
     }
 
-    public function testBundleIsVersion021AndSearchesByGraphqlNotRestProducts(): void
+    public function testBundleIsVersion022AndSearchesByGraphqlNotRestProducts(): void
     {
         $js = $this->bundle();
-        self::assertStringContainsString('0.2.1', $js);
+        self::assertStringContainsString('0.2.2', $js);
         self::assertStringContainsString('/graphql', $js);
         self::assertStringNotContainsString('/V1/products', $js);
         self::assertStringContainsString('requires_buyer_confirmation', $js);
