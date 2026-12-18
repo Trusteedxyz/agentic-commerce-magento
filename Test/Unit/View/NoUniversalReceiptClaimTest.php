@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * El módulo no dice que TODO pedido de agente lleva firma o recibo: solo las compras por el checkout MCP de
  * Trusteed con la protección activada. Fija la intención (sin afirmación universal + condición presente),
- * no el literal, en las plantillas ventas.phtml y seguridad.phtml y en todos los CSV de i18n.
+ * no el literal, en las plantillas ventas.phtml, seguridad.phtml y dashboard.phtml y en todos los CSV de i18n.
  *
  * NO cubre admin-spa.js ni la SPA del panel (la pantalla «Mis ventas» real la monta la SPA, no ventas.phtml):
  * sus textos viven en el paquete multiplataforma del panel y se corrigen allí, no en este módulo.
@@ -17,10 +17,10 @@ use PHPUnit\Framework\TestCase;
 final class NoUniversalReceiptClaimTest extends TestCase
 {
     private const ROOT = __DIR__ . '/../../..';
-    private const TEMPLATES = ['ventas.phtml', 'seguridad.phtml'];
+    private const TEMPLATES = ['ventas.phtml', 'seguridad.phtml', 'dashboard.phtml'];
 
-    private const UNIVERSAL_EN = '/\b(every|each|all)\b[^.]{0,40}\b(orders?|purchases?)\b[^.]{0,60}\b(sign(ed|ature)?|receipts?)\b/iu';
-    private const UNIVERSAL_ES = '/\b(cada|todos los|todas las)\b[^.]{0,40}\b(pedidos?|compras?)\b[^.]{0,60}\b(firma\w*|recibos?|comprobantes?)\b/iu';
+    private const UNIVERSAL_EN = '/\b(every|each|all)\b[^.]{0,40}\b(orders?|purchases?|sales?)\b[^.]{0,60}\b(sign(ed|ature)?|receipts?)\b/iu';
+    private const UNIVERSAL_ES = '/\b(cada|todos los|todas las)\b[^.]{0,40}\b(pedidos?|compras?|ventas?)\b[^.]{0,60}\b(firma\w*|recibos?|comprobantes?)\b/iu';
     private const MENTIONS_PROOF = '/signed|signature|firma|firmad/iu';
     private const CONDITION = '/MCP|protection|protecci[oó]n|activat|activa/iu';
 

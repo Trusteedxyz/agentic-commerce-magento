@@ -208,7 +208,7 @@ Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con 
 
 - Documentación: las guías de usuario, instalación y referencia (EN y ES) describen ahora lo que hace el módulo. Ya no describen un menú «Trust Receipts», un verificador de recibos ni una insignia de recibo en la página del pedido: este módulo no incluye ninguno. Los recibos existen solo para las compras completadas por el checkout MCP de Trusteed con tu protección activada, y los pagos x402 están en pruebas (sin dinero real).
 - Corregido: `etc/db_schema_whitelist.json` recoge el índice que Magento crea realmente para `(status, next_attempt_at, created_at)`.
-- Sin cambios en la base de datos en esta versión.
+- Sin cambios en la base de datos en esta versión. Si vienes de la 1.3.20 o anterior, ejecuta `bin/magento setup:upgrade`. En modo producción, ejecuta `bin/magento setup:static-content:deploy` y `bin/magento cache:flush` para que aparezcan los textos nuevos del panel.
 
 ### 1.3.22
 

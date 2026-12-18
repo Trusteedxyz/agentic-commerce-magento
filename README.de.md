@@ -208,7 +208,7 @@ Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründ
 
 - Dokumentation: Benutzer-, Installations- und Referenzhandbuch (EN und ES) beschreiben jetzt, was das Modul tut. Sie beschreiben kein „Trust Receipts“-Menü, keinen Beleg-Verifizierer und kein Beleg-Abzeichen auf der Bestellseite mehr: Das Modul enthält nichts davon. Belege gibt es nur für Käufe über den MCP-Checkout von Trusteed bei aktiviertem Schutz; x402-Zahlungen sind im Test (kein echtes Geld).
 - Behoben: `etc/db_schema_whitelist.json` führt den Index auf, den Magento für `(status, next_attempt_at, created_at)` tatsächlich anlegt.
-- Keine Datenbankänderung in dieser Version.
+- Keine Datenbankänderung in dieser Version. Bei Update von 1.3.20 oder früher: `bin/magento setup:upgrade` ausführen. Im Produktionsmodus `bin/magento setup:static-content:deploy` und `bin/magento cache:flush` ausführen, damit die neuen Panel-Texte erscheinen.
 
 ### 1.3.22
 

@@ -208,7 +208,7 @@ Un contrôle qui n'a pas pu s'exécuter est signalé comme **non vérifié**, av
 
 - Documentation : les guides utilisateur, d'installation et de référence (EN et ES) décrivent désormais ce que fait le module. Ils ne décrivent plus de menu « Trust Receipts », de vérificateur de reçus ni de badge de reçu sur la page de commande : le module n'inclut rien de tout cela. Les reçus n'existent que pour les achats effectués via le checkout MCP de Trusteed, protection activée ; les paiements x402 sont en test (sans argent réel).
 - Corrigé : `etc/db_schema_whitelist.json` recense l'index que Magento crée réellement pour `(status, next_attempt_at, created_at)`.
-- Aucune modification de base de données dans cette version.
+- Aucune modification de base de données dans cette version. Depuis la 1.3.20 ou antérieure : exécutez `bin/magento setup:upgrade`. En mode production, exécutez `bin/magento setup:static-content:deploy` et `bin/magento cache:flush` pour que les nouveaux textes du panneau apparaissent.
 
 ### 1.3.22
 

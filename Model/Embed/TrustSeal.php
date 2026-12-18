@@ -91,7 +91,7 @@ class TrustSeal
     }
 
     /**
-     * Qué clave de texto de «Todos los pedidos están firmados» corresponde a cada estado: la frase
+     * Qué clave de texto de la garantía de firma (las compras por el checkout MCP de Trusteed se firman) corresponde a cada estado: la frase
      * solo se afirma con el sello activo (no se puede prometer la firma de lo que aún no se firma).
      */
     public static function guaranteeKey(string $state): string

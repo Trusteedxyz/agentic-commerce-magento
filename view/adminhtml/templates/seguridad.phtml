@@ -4,7 +4,7 @@ $isConnected = $block->isConnected();
 $merchantId  = $block->getMerchantId();
 $setupUrl    = $block->getSetupUrl();
 $sealState   = $isConnected ? $block->getSealState() : 'unknown';
-// «Todos los pedidos están firmados» solo se afirma con el sello activo (clave de firma): con otro
+// La garantía de firma (solo las compras por el checkout MCP de Trusteed) solo se afirma con el sello activo (clave de firma): con otro
 // estado, el texto dice lo que falta. El estado sale de la API, no se supone.
 $signed = $block->getGuaranteeKey() === 'signed';
 ?>

@@ -10,14 +10,14 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 - The user, installation and reference guides (EN and ES) now describe what the module does. They no longer describe a "Trust Receipts" menu, a receipt verifier, a receipt badge on the order page or a "Trusteed" label in the order grid: this module includes none of them. The receipt verifier for Magento is a separate module, planned and not yet published; to check a receipt today, use `@trusteed/verifier` (npm) or `trusteed-verifier` (PyPI).
 - Receipts: Trusteed issues one only for purchases completed through its MCP checkout once your protection is activated, not for every order. The only status the module stores is `signed`.
 - Payment methods: the page shows the rails Trusteed reports for your store; Trusteed does not charge orders or handle card numbers. x402 payments are in testing (no real money).
-- Fixed in the guides: menu names, the five tabs of My sales and the R043 approval flow ("To approve"), the four cron jobs, the `trusteed_browser_signature` column, the `trusteed` frontend route, and the uninstall steps (`bin/magento config:delete` does not exist in Magento).
+- Fixed in the guides: menu names, the five tabs of My sales and the approval flow ("To approve"), the four cron jobs, the `trusteed_browser_signature` column, the `trusteed` frontend route, and the uninstall steps (`bin/magento config:delete` does not exist in Magento).
 
 ### Changed
 - Texts on the "Security" page (EN and ES) no longer say that every agent order is signed or has a receipt: a signed receipt exists only for purchases completed through Trusteed's MCP checkout once your protection is activated. The same wording was aligned in `ventas.phtml` (not rendered today: the "My sales" screen is the admin panel app) and the claim that receipts are valid as evidence across the EU was removed; a receipt is not a qualified electronic signature or timestamp. The Spanish text "Conoce cómo funciona y para qué sirve" now has its accents.
 - The old PDF copies of the guides are no longer included in the Marketplace zip or in the Composer/git archives.
 
 ### Fixed
-- `etc/db_schema_whitelist.json` now lists the index Magento actually creates for `(status, next_attempt_at, created_at)`, `TRUSTEED_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT_AT_CREATED_AT`. No database change: running `bin/magento setup:upgrade` is not needed for this version.
+- `etc/db_schema_whitelist.json` now lists the index Magento actually creates for `(status, next_attempt_at, created_at)`, `TRUSTEED_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT_AT_CREATED_AT`. No database change in this version. Coming from 1.3.20 or earlier, run `bin/magento setup:upgrade`. In production mode run `bin/magento setup:static-content:deploy` and `bin/magento cache:flush` so the new panel texts appear.
 
 ### Changed (panel)
 - In the panel, receipt and signature texts no longer say that every purchase gets a receipt: a receipt is issued when the purchase goes through Trusteed's checkout with protection turned on (purchases that use your store's own payment page have none), and the signature protects the receipt, not the order. x402 and ACP are labelled as in testing, with no real money. Rule descriptions use less jargon.

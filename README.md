@@ -218,7 +218,7 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 - Documentation: the user, installation and reference guides (EN and ES) now describe what the module does. They no longer describe a "Trust Receipts" menu, a receipt verifier or a receipt badge on the order page: this module includes none of them. Receipts exist only for purchases completed through Trusteed's MCP checkout once your protection is activated, and x402 payments are in testing (no real money).
 - Fixed: `etc/db_schema_whitelist.json` lists the index Magento actually creates for `(status, next_attempt_at, created_at)`.
-- No database change in this version.
+- No database change in this version. Coming from 1.3.20 or earlier, run `bin/magento setup:upgrade`. In production mode run `bin/magento setup:static-content:deploy` and `bin/magento cache:flush` so the new panel texts appear.
 
 ### 1.3.22
 

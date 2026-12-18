@@ -45,7 +45,7 @@ $storeCount = $block->getStoreCount();
     <div id="trusteed-seal-card" style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:20px 28px;margin-bottom:24px;">
         <h3 style="margin:0 0 6px;font-size:1.05rem;color:#856404;">🔐 <?= $block->escapeHtml(__('Your trust seal is not active yet')) ?></h3>
         <p style="margin:0 0 14px;color:#856404;font-size:.9rem;">
-            <?= $block->escapeHtml(__('Activate your protection so that every sale to an AI agent is signed and nobody can alter it afterwards.')) ?>
+            <?= $block->escapeHtml(__('Activate your protection so that purchases an agent completes through the Trusteed checkout get a signed receipt.')) ?>
         </p>
         <button type="button" id="trusteed-seal-activate"
                 style="background:#1a73e8;color:#fff;border:0;border-radius:5px;padding:10px 22px;font-weight:bold;cursor:pointer;">
@@ -78,7 +78,7 @@ $storeCount = $block->getStoreCount();
     <?php elseif ($sealState === 'active'): ?>
     <div id="trusteed-seal-card" style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:16px 28px;margin-bottom:24px;color:#155724;">
         <strong>🔐 <?= $block->escapeHtml(__('Your trust seal is active')) ?></strong>
-        <span style="font-size:.9rem;"> · <?= $block->escapeHtml(__('Every sale to an AI agent is signed.')) ?></span>
+        <span style="font-size:.9rem;"> · <?= $block->escapeHtml(__('Purchases through the Trusteed MCP checkout are signed')) ?></span>
     </div>
     <?php endif; ?>
 <?php endif; ?>
