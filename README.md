@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce for Magento 2
 
+Check your store first: <https://trusteed.xyz/en/audit> · Agencies and integrators: <https://trusteed.xyz/en/partners>
+
 AI shopping agents can now find products and place orders on behalf of people. This module lets you decide what an agent may do in your store, and gives you signed proof of what it did.
 
 - **You set the limits.** Order caps, countries, categories and products agents may not buy, business hours, which agents you allow or block, and purchases that wait for your approval.

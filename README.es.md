@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce para Magento 2
 
+Comprueba primero tu tienda: <https://trusteed.xyz/es/audit> · Agencias e integradores: <https://trusteed.xyz/es/partners>
+
 Los agentes de compra con IA ya pueden encontrar productos y hacer pedidos en nombre de las personas. Este módulo te deja decidir qué puede hacer un agente en tu tienda y te da una prueba firmada de lo que hizo.
 
 - **Tú pones los límites.** Importes máximos, países, categorías y productos que los agentes no pueden comprar, horarios, qué agentes permites o bloqueas y compras que esperan tu aprobación.

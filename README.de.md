@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce für Magento 2
 
+Prüfen Sie zuerst Ihren Shop: <https://trusteed.xyz/en/audit> · Agenturen und Integratoren: <https://trusteed.xyz/en/partners> (auf Englisch)
+
 KI-Einkaufsagenten können inzwischen Produkte finden und im Namen von Menschen Bestellungen aufgeben. Dieses Modul lässt Sie entscheiden, was ein Agent in Ihrem Shop tun darf, und liefert Ihnen einen signierten Nachweis darüber, was er getan hat.
 
 - **Sie setzen die Grenzen.** Bestellobergrenzen, Länder, Kategorien und Produkte, die Agenten nicht kaufen dürfen, Geschäftszeiten, welche Agenten Sie zulassen oder sperren, und Käufe, die auf Ihre Freigabe warten.
