@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Trusteed\AgenticCommerce\Test\Unit\Controller\Wellknown;
 
+require_once __DIR__ . '/../../stubs/MagentoWebmcpStubs.php';
 require_once __DIR__ . '/../../stubs/MagentoLlmsStubs.php';
 require_once __DIR__ . '/../../../../Controller/Wellknown/LlmsTxt.php';
 
@@ -15,16 +16,23 @@ use Trusteed\AgenticCommerce\Controller\Wellknown\LlmsTxt;
 
 final class LlmsTxtTest extends TestCase
 {
-    private function run_(string $merchant, bool $webmcp, string $name = "Acme\nShop  "): \Magento\Framework\Controller\Result\Raw
+    /** @var list<array{0:mixed,1:mixed}> */
+    private array $baseUrlCalls = [];
+
+    private function run_(string $merchant, bool $webmcp, string $name = "Acme\nShop  ", string $storeInfoName = ''): \Magento\Framework\Controller\Result\Raw
     {
-        $store = new class ($name) {
-            public function __construct(private string $n) {}
+        $calls = &$this->baseUrlCalls;
+        $store = new class ($name, $calls) {
+            public function __construct(private string $n, private array &$calls) {}
             public function getName() { return $this->n; }
-            public function getBaseUrl($type = 'link', $secure = null) { return 'https://shop.example/'; }
+            public function getBaseUrl($type = 'link', $secure = null) { $this->calls[] = [$type, $secure]; return 'https://shop.example/'; }
         };
-        $cfg = new class ($merchant, $webmcp) implements ScopeConfigInterface {
-            public function __construct(private string $m, private bool $w) {}
-            public function getValue($path, $scopeType = 'default', $scopeCode = null) { return $this->m; }
+        $cfg = new class ($merchant, $webmcp, $storeInfoName) implements ScopeConfigInterface {
+            public function __construct(private string $m, private bool $w, private string $info) {}
+            public function getValue($path, $scopeType = 'default', $scopeCode = null)
+            {
+                return $path === 'general/store_information/name' && $scopeType === 'store' ? $this->info : $this->m;
+            }
             public function isSetFlag($path, $scopeType = 'default', $scopeCode = null) { return $this->w; }
         };
         $sm = new class ($store) implements StoreManagerInterface {
@@ -59,6 +67,26 @@ final class LlmsTxtTest extends TestCase
         self::assertStringContainsString('https://shop.example/.well-known/mcp.json', $r->contents);
         self::assertStringContainsString('https://shop.example/.well-known/ucp', $r->contents);
         self::assertStringNotContainsString('WebMCP', $r->contents);
+        self::assertSame('nosniff', $r->headers['X-Content-Type-Options']);
+    }
+
+    public function testNameComesFromStoreInformationFirst(): void
+    {
+        $r = $this->run_('m1', false, 'View Name', "  Real\n Shop ");
+        self::assertStringStartsWith("# Real Shop\n", $r->contents);
+    }
+
+    public function testNameFallsBackToViewNameThenUrl(): void
+    {
+        self::assertStringStartsWith("# View Name\n", $this->run_('m1', false, 'View Name')->contents);
+        self::assertStringStartsWith("# https://shop.example\n", $this->run_('m1', false, ' ')->contents);
+    }
+
+    public function testBaseUrlIsRequestedAsSecureLinkUrl(): void
+    {
+        $this->baseUrlCalls = [];
+        $this->run_('m1', false);
+        self::assertSame([['link', true]], $this->baseUrlCalls);
     }
 
     public function testWebmcpOnlyListedWhenActive(): void

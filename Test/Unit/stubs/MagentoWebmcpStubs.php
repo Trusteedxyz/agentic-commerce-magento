@@ -121,6 +121,8 @@ namespace Magento\Framework {
     if (!\interface_exists(UrlInterface::class)) {
         interface UrlInterface
         {
+            public const URL_TYPE_LINK = 'link';
+
             public function getBaseUrl($params = []);
 
             public function getUrl($routePath = null, $routeParams = null);

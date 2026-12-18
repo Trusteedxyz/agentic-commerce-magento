@@ -6,8 +6,10 @@ namespace Trusteed\AgenticCommerce\Router;
 
 use Magento\Framework\App\ActionFactory;
 use Magento\Framework\App\ActionInterface;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\App\RouterInterface;
+use Magento\Store\Model\ScopeInterface;
 use Trusteed\AgenticCommerce\Controller\Wellknown\LlmsTxt;
 use Trusteed\AgenticCommerce\Controller\Wellknown\McpManifest;
 use Trusteed\AgenticCommerce\Controller\Wellknown\UcpProfile;
@@ -27,6 +29,7 @@ use Trusteed\AgenticCommerce\Controller\Wellknown\UcpProfile;
 class WellKnownRouter implements RouterInterface
 {
     private const WELL_KNOWN_PATH = '/.well-known/mcp.json';
+    private const CONFIG_PATH_MERCHANT_ID = 'trusteed_general/general/merchant_id';
     private const UCP_PROFILE_PATH = '/.well-known/ucp';
 
     /** @var array<string, class-string> Path → controller action class. */
@@ -38,6 +41,7 @@ class WellKnownRouter implements RouterInterface
 
     public function __construct(
         private readonly ActionFactory $actionFactory,
+        private readonly ScopeConfigInterface $scopeConfig,
     ) {}
 
     public function match(RequestInterface $request): ?ActionInterface
@@ -45,6 +49,14 @@ class WellKnownRouter implements RouterInterface
         $pathInfo = $request->getPathInfo();
 
         if (!isset(self::ROUTES[$pathInfo])) {
+            return null;
+        }
+
+        // Not connected: leave /llms.txt to the CMS / a rewrite instead of shadowing it with a 404.
+        if (
+            self::ROUTES[$pathInfo] === LlmsTxt::class
+            && trim((string)$this->scopeConfig->getValue(self::CONFIG_PATH_MERCHANT_ID, ScopeInterface::SCOPE_STORE)) === ''
+        ) {
             return null;
         }
 

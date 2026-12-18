@@ -9,6 +9,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
+use Magento\Framework\UrlInterface;
 use Magento\Store\Model\ScopeInterface;
 use Magento\Store\Model\StoreManagerInterface;
 
@@ -19,6 +20,7 @@ use Magento\Store\Model\StoreManagerInterface;
 class LlmsTxt implements HttpGetActionInterface
 {
     private const CONFIG_PATH_MERCHANT_ID = 'trusteed_general/general/merchant_id';
+    private const CONFIG_PATH_STORE_NAME = 'general/store_information/name';
     private const CONFIG_PATH_WEBMCP = 'trusteed_general/features/webmcp_enabled';
 
     public function __construct(
@@ -41,8 +43,17 @@ class LlmsTxt implements HttpGetActionInterface
         }
 
         $store = $this->storeManager->getStore();
-        $name = trim((string)preg_replace('/\s+/u', ' ', (string)$store->getName()));
-        $base = rtrim((string)$store->getBaseUrl(), '/');
+        $base = rtrim((string)$store->getBaseUrl(UrlInterface::URL_TYPE_LINK, true), '/');
+        $name = '';
+        foreach ([
+            $this->scopeConfig->getValue(self::CONFIG_PATH_STORE_NAME, ScopeInterface::SCOPE_STORE),
+            $store->getName(),
+        ] as $candidate) {
+            $name = trim((string)preg_replace('/\s+/u', ' ', (string)$candidate));
+            if ($name !== '') {
+                break;
+            }
+        }
         $webmcp = $this->scopeConfig->isSetFlag(self::CONFIG_PATH_WEBMCP, ScopeInterface::SCOPE_STORE);
 
         $lines = [
@@ -64,6 +75,7 @@ class LlmsTxt implements HttpGetActionInterface
 
         $result->setHttpResponseCode(HttpResponse::STATUS_CODE_200);
         $result->setHeader('Content-Type', 'text/plain; charset=utf-8', true);
+        $result->setHeader('X-Content-Type-Options', 'nosniff', true);
         $result->setHeader('Cache-Control', 'public, max-age=300', true);
         $result->setContents(implode("\n", $lines) . "\n");
         return $result;

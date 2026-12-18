@@ -61,3 +61,28 @@ namespace Magento\Framework\Controller\Result {
         }
     }
 }
+
+namespace Magento\Framework\App {
+    if (!\interface_exists(ActionInterface::class)) {
+        interface ActionInterface
+        {
+        }
+    }
+    if (!\interface_exists(RouterInterface::class)) {
+        interface RouterInterface
+        {
+            public function match(RequestInterface $request);
+        }
+    }
+    if (!\class_exists(ActionFactory::class)) {
+        class ActionFactory
+        {
+            public function create($actionName, array $arguments = [])
+            {
+                return new class ($actionName) implements ActionInterface {
+                    public function __construct(public string $class) {}
+                };
+            }
+        }
+    }
+}

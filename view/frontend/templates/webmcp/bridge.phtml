@@ -6,16 +6,16 @@
  * and store view code without relying on <meta> tags.
  *
  * @var \Magento\Framework\View\Element\Template $block
+ * @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer
  */
 declare(strict_types=1);
 
 $baseUrl = rtrim($block->getBaseUrl(), '/');
 $storeCode = $block->getStoreCode();
+$js = "window.trusteedConfig = {\n"
+    . "    apiBase: '" . $block->escapeJs($baseUrl) . "',\n"
+    . "    storeViewCode: '" . $block->escapeJs($storeCode) . "'\n"
+    . "};";
 ?>
-<script>
-window.trusteedConfig = {
-    apiBase: '<?= $block->escapeJs($baseUrl) ?>',
-    storeViewCode: '<?= $block->escapeJs($storeCode) ?>'
-};
-</script>
+<?= /* @noEscape */ $secureRenderer->renderTag('script', [], $js, false) ?>
 <script async src="<?= $block->escapeHtmlAttr($block->getViewFileUrl('Trusteed_AgenticCommerce::js/webmcp-bridge.min.js')) ?>"></script>

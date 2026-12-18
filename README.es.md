@@ -53,8 +53,8 @@ Un recibo es un registro firmado de lo ocurrido y de lo que decidieron tus regla
 Una vez conectada, tu tienda publica en su propio dominio:
 
 - `/.well-known/mcp.json`: un manifiesto firmado con la identidad y las capacidades de tu tienda. Todavía no lista endpoints, y es un documento de descubrimiento, no el endpoint MCP en sí.
-- `/.well-known/ucp`: el perfil UCP de tu tienda, generado por Trusteed. El módulo lo reenvía desde tu dominio (HTTP 200, en caché 5 minutos); solo si Trusteed no responde y no hay copia reciente redirige (302) a Trusteed.
-- `/llms.txt`: un texto breve, servido por el módulo, que enlaza los dos documentos anteriores y menciona WebMCP solo si lo has activado. Devuelve 404 mientras la tienda no esté conectada.
+- `/.well-known/ucp`: el perfil UCP de tu tienda, generado por Trusteed. El módulo lo reenvía desde tu dominio (HTTP 200, en caché 5 minutos); solo si Trusteed no responde o responde con error y no hay copia reciente redirige (302) a Trusteed.
+- `/llms.txt`: un texto breve, servido por el módulo, que enlaza los dos documentos anteriores y menciona WebMCP solo si lo has activado. Mientras la tienda no esté conectada, el módulo no lo atiende. Un `pub/llms.txt` físico tiene prioridad sobre el del módulo.
 - `/nlweb/products`: tu catálogo visible para agentes como datos estructurados.
 
 ### Opcional, para agentes de navegador
