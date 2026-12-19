@@ -14,12 +14,15 @@ namespace Magento\Framework\App\Action {
             public function execute();
         }
     }
+}
+
+namespace Magento\Framework\App {
     if (!\interface_exists(CsrfAwareActionInterface::class)) {
         interface CsrfAwareActionInterface
         {
-            public function createCsrfValidationException(\Magento\Framework\App\RequestInterface $request): ?\Magento\Framework\App\Request\InvalidRequestException;
+            public function createCsrfValidationException(RequestInterface $request): ?Request\InvalidRequestException;
 
-            public function validateForCsrf(\Magento\Framework\App\RequestInterface $request): ?bool;
+            public function validateForCsrf(RequestInterface $request): ?bool;
         }
     }
 }

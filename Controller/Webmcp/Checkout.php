@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Trusteed\AgenticCommerce\Controller\Webmcp;
 
 use Magento\Checkout\Model\Session as CheckoutSession;
-use Magento\Framework\App\Action\CsrfAwareActionInterface;
 use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\App\CsrfAwareActionInterface;
 use Magento\Framework\App\Request\Http;
 use Magento\Framework\App\Request\InvalidRequestException;
 use Magento\Framework\App\RequestInterface;
