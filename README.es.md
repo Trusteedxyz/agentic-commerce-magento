@@ -209,6 +209,15 @@ Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con 
 
 ## Registro de cambios
 
+### 1.3.24
+
+- Seguridad: script del puente WebMCP 0.2.2. `window.WebMCP.checkout` ya no hace pedidos (el script 0.2.0 los hacía, sin confirmación del comprador); no envía ninguna petición y responde `requires_buyer_confirmation` con la URL del checkout de la tienda. El puente solo se ejecuta con «Enable WebMCP Bridge» activado.
+- Corregido: el puente WebMCP se imprime ahora en las páginas de la tienda (antes no se imprimía nunca); `search` funciona para invitados mediante GraphQL anónimo (GraphQL debe estar activado); `estimateShipping` acepta `{shippingAddress}` y valida la dirección; los resultados de `search` incluyen `type`. Las herramientas se registran también en `window.toolManager` o `navigator.modelContext` cuando el navegador los expone.
+- Corregido: `POST /trusteed/webmcp/checkout/` respondía HTTP 500 de la 1.3.6 a la 1.3.23 (namespace erróneo de la interfaz CSRF). Solo afectaba a tiendas con «WebMCP checkout tools» activado; viene desactivado por defecto.
+- Corregido: el aviso de administración «enforcement not provisioned» se registra ahora donde lo lee el área de administración y se muestra.
+- Añadido: `/llms.txt` servido por el módulo, con enlaces a `/.well-known/mcp.json`, `/.well-known/ucp` y la skill de compra de Trusteed.
+- Sin cambios en la base de datos. Tras actualizar ejecuta `bin/magento setup:upgrade && bin/magento setup:di:compile` y después `bin/magento cache:flush`. En modo producción ejecuta `bin/magento setup:static-content:deploy -f` antes de `cache:flush`; en modo developer borra antes `generated/code/Trusteed/AgenticCommerce`. Detalle completo en `CHANGELOG.md`.
+
 ### 1.3.23
 
 - Documentación: las guías de usuario, instalación y referencia (EN y ES) describen ahora lo que hace el módulo. Ya no describen un menú «Trust Receipts», un verificador de recibos ni una insignia de recibo en la página del pedido: este módulo no incluye ninguno. Los recibos existen solo para las compras completadas por el checkout MCP de Trusteed con tu protección activada, y los pagos x402 están en pruebas (sin dinero real).

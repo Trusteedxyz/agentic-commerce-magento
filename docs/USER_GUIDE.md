@@ -1,6 +1,6 @@
 # User Guide — Trusteed Agentic Commerce for Magento 2
 
-Version 1.3.23
+Version 1.3.24
 
 ---
 

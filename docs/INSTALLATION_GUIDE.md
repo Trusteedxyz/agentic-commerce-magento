@@ -1,6 +1,6 @@
 # Installation Guide — Trusteed Agentic Commerce for Magento 2
 
-Version 1.3.23 · Magento Open Source & Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
+Version 1.3.24 · Magento Open Source & Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
 
 ---
 

@@ -1,6 +1,6 @@
 # Reference Manual — Trusteed Agentic Commerce for Magento 2
 
-Version 1.3.23 · Technical Reference for Developers and System Integrators
+Version 1.3.24 · Technical Reference for Developers and System Integrators
 
 ---
 
@@ -548,7 +548,7 @@ HTTPS and are validated by `ApiBaseUrlValidator` (SSRF guard).
 | `POST` | `/api/v1/auth/introspect`                                 | Setup Wizard token introspection                                                                    | bearer token under test                                        | 5 s     |
 | `POST` | `/platform/magento/validate-connect-token`                | Setup Wizard connect                                                                                | connect token                                                  | 5 s     |
 | `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Health tab render                                                                                   | `X-Trusteed-Signature` (HMAC)                                  | 6 s     |
-| `POST` | `/api/v1/coupon-attempts-failed`                          | Invalid coupon observer (present but not registered in events.xml: this call is not made in 1.3.23) | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
+| `POST` | `/api/v1/coupon-attempts-failed`                          | Invalid coupon observer (present but not registered in events.xml: this call is not made in 1.3.24) | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
 | `POST` | `/api/v1/checkout-failures`                               | Payment-failed observer                                                                             | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
 | `POST` | `/v1/embed/magento/issue-token`                           | Admin SPA token issuance                                                                            | `X-Embed-Magento-Secret` (per-connection `embed_secret`)       | 10 s    |
 | `POST` | `/v1/embed/support/report`                                | Admin "Send diagnostics"                                                                            | `Authorization: Bearer <integration_token>` + `X-Embed-Source` | 10 s    |

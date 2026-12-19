@@ -209,6 +209,15 @@ Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründ
 
 ## Änderungsprotokoll
 
+### 1.3.24
+
+- Sicherheit: WebMCP-Bridge-Skript 0.2.2. `window.WebMCP.checkout` legt keine Bestellungen mehr an (das Skript 0.2.0 tat dies ohne Bestätigung durch den Käufer); es sendet keine Anfrage und antwortet mit `requires_buyer_confirmation` und der Checkout-URL des Shops. Die Bridge läuft nur bei aktiviertem „Enable WebMCP Bridge“.
+- Behoben: Die WebMCP-Bridge wird jetzt auf den Shopseiten ausgegeben (zuvor nie); `search` funktioniert für Gäste über anonymes GraphQL (GraphQL muss aktiviert sein); `estimateShipping` akzeptiert `{shippingAddress}` und prüft die Adresse; `search`-Ergebnisse enthalten `type`. Die Tools werden außerdem in `window.toolManager` oder `navigator.modelContext` registriert, wenn der Browser sie bereitstellt.
+- Behoben: `POST /trusteed/webmcp/checkout/` antwortete von 1.3.6 bis 1.3.23 mit HTTP 500 (falscher Namespace der CSRF-Schnittstelle). Betroffen waren nur Shops mit aktiviertem „WebMCP checkout tools“; standardmäßig ist es deaktiviert.
+- Behoben: Der Admin-Hinweis „enforcement not provisioned“ wird jetzt dort registriert, wo der Adminbereich ihn liest, und angezeigt.
+- Neu: `/llms.txt` wird vom Modul ausgeliefert, mit Links zu `/.well-known/mcp.json`, `/.well-known/ucp` und zur Kauf-Skill von Trusteed.
+- Keine Datenbankänderung. Nach dem Update `bin/magento setup:upgrade && bin/magento setup:di:compile` und dann `bin/magento cache:flush` ausführen. Im Produktionsmodus vor `cache:flush` `bin/magento setup:static-content:deploy -f` ausführen; im Developer-Modus zuvor `generated/code/Trusteed/AgenticCommerce` löschen. Details in `CHANGELOG.md`.
+
 ### 1.3.23
 
 - Dokumentation: Benutzer-, Installations- und Referenzhandbuch (EN und ES) beschreiben jetzt, was das Modul tut. Sie beschreiben kein „Trust Receipts“-Menü, keinen Beleg-Verifizierer und kein Beleg-Abzeichen auf der Bestellseite mehr: Das Modul enthält nichts davon. Belege gibt es nur für Käufe über den MCP-Checkout von Trusteed bei aktiviertem Schutz; x402-Zahlungen sind im Test (kein echtes Geld).

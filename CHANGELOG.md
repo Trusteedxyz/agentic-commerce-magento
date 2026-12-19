@@ -4,12 +4,14 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
-## [Unreleased]
+## [1.3.24] - 2026-12-19
 
 ### Security
 - The WebMCP bridge script (`webmcp-bridge.min.js`, now bridge 0.2.2) no longer places orders. In 0.2.0 `window.WebMCP.checkout` posted to Magento's `payment-information` endpoint, which creates the order at once with no confirmation by the shopper. `checkout` is now a stub that makes no request and answers `requires_buyer_confirmation` with the store checkout URL, as the WooCommerce and PrestaShop bridges do. The same 0.2.0 script is in 1.3.23 and earlier, but in those versions it was never printed on storefront pages (see Fixed); the checkout method could only be reached through the bridge once it is printed. It only runs when "Enable WebMCP Bridge" is on. Rules still apply to any order placed through Magento's REST API by other means.
 
 ### Fixed
+- WebMCP checkout tools: `POST /trusteed/webmcp/checkout/` answered HTTP 500 in every version from 1.3.6 to 1.3.23. The controller imported the CSRF interface from a namespace that does not exist (`Magento\Framework\App\Action\CsrfAwareActionInterface`; the real one is `Magento\Framework\App\CsrfAwareActionInterface`), so Magento could not load the class. It only affected stores that switched on "WebMCP checkout tools" (`webmcp_checkout_tools`), which is off by default; with the setting off nothing changed. The import is now correct and a test checks it. This is not a security fix: it makes the endpoint load, nothing else.
+- The "enforcement not provisioned" admin notice (`EnforcementNotProvisioned`) was never shown. It was registered in `etc/di.xml` against a class that does not exist in Magento 2.4.7, and the admin area replaces the global list of messages. It is now registered in `etc/adminhtml/di.xml` against `Magento\Framework\Notification\MessageList`, and tests read both files.
 - WebMCP bridge script 0.2.2: `estimateShipping` accepts both the bare address and `{shippingAddress: {...}}` and fails with a clear error, without any request, when `countryId` or `postcode` is missing; `search` results include `type` (the Magento product type, e.g. `SimpleProduct`, `ConfigurableProduct`) and the tool descriptions say that `addToCart` takes simple products only.
 - WebMCP bridge: `search` no longer fails with HTTP 401 for guests. It queried `/V1/products`, which needs a Magento ACL permission; it now uses the anonymous GraphQL `products(search:)` query, so GraphQL must be enabled in the store. Prices now carry the store's currency instead of a fixed USD. No permission was opened and no ACL was added.
 - The cart the agent builds through the WebMCP bridge is a separate guest cart created over the REST API. It is independent of the cart of the store session shown at `/checkout/`: the shopper must add or review the items in the store before paying. The bridge's `checkout` answer says so.
@@ -34,6 +36,7 @@ Dates are those of the GitHub release; where a version has no release (1.3.5), t
 - The `/.well-known/ucp` line of 1.3.19 (HTTP 200 from your domain, no redirect) describes the normal case only. The module fetches the UCP profile Trusteed generates for your store and relays it with HTTP 200 (cached 5 minutes; a copy up to 24 hours old is served if Trusteed does not answer). If Trusteed does not answer or does not return a valid profile, and no copy exists, it redirects (302) to Trusteed instead. From 1.3.19 to 1.3.23 it works the same way. The READMEs no longer say that `mcp.json` "tells agents how to reach your store": it publishes the store's identity and capabilities and lists no endpoints yet.
 
 ### Documentation
+- The German, Spanish and French READMEs now also mention Trusteed's purchase skill in the `/llms.txt` description.
 - The feature table in the READMEs no longer says that every order is checked against your rules. It now says what the module does: before Magento creates the order it asks Trusteed to check your rules, and an order a rule blocks is not created.
 
 ## [1.3.23] - 2026-12-18

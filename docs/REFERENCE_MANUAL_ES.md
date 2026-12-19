@@ -1,6 +1,6 @@
 # Manual de Referencia — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.3.23 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
+Versión 1.3.24 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
 
 ---
 
@@ -550,7 +550,7 @@ requieren HTTPS y son validadas por `ApiBaseUrlValidator` (guardia SSRF).
 | `POST` | `/api/v1/auth/introspect`                                 | Introspección de token del asistente                                                                                         | token bearer bajo prueba                                 | 5 s     |
 | `POST` | `/platform/magento/validate-connect-token`                | Conexión del Asistente de Configuración                                                                                      | token de conexión                                        | 5 s     |
 | `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Render de la pestaña de salud                                                                                                | `X-Trusteed-Signature` (HMAC)                            | 6 s     |
-| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido (el observador existe pero no está registrado en events.xml: esta llamada no se hace en 1.3.23) | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
+| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido (el observador existe pero no está registrado en events.xml: esta llamada no se hace en 1.3.24) | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
 | `POST` | `/api/v1/checkout-failures`                               | Observador de pago fallido                                                                                                   | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
 | `GET`  | `/api/v1/checkout-failures/count`                         | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
 | `GET`  | `/api/v1/agents/<agentIdHash>/cross-merchant-abuse-check` | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |

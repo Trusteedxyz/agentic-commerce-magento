@@ -209,6 +209,15 @@ Un contrôle qui n'a pas pu s'exécuter est signalé comme **non vérifié**, av
 
 ## Journal des modifications
 
+### 1.3.24
+
+- Sécurité : script du pont WebMCP 0.2.2. `window.WebMCP.checkout` ne passe plus de commandes (le script 0.2.0 le faisait, sans confirmation de l'acheteur) ; il n'envoie aucune requête et répond `requires_buyer_confirmation` avec l'URL du checkout de la boutique. Le pont ne s'exécute que si « Enable WebMCP Bridge » est activé.
+- Corrigé : le pont WebMCP est maintenant imprimé sur les pages de la boutique (il ne l'était jamais) ; `search` fonctionne pour les invités via GraphQL anonyme (GraphQL doit être activé) ; `estimateShipping` accepte `{shippingAddress}` et valide l'adresse ; les résultats de `search` incluent `type`. Les outils sont aussi enregistrés dans `window.toolManager` ou `navigator.modelContext` lorsque le navigateur les expose.
+- Corrigé : `POST /trusteed/webmcp/checkout/` répondait HTTP 500 de la 1.3.6 à la 1.3.23 (mauvais namespace de l'interface CSRF). Seules les boutiques avec « WebMCP checkout tools » activé étaient touchées ; il est désactivé par défaut.
+- Corrigé : l'avis d'administration « enforcement not provisioned » est maintenant enregistré là où la zone d'administration le lit et s'affiche.
+- Ajouté : `/llms.txt` servi par le module, avec des liens vers `/.well-known/mcp.json`, `/.well-known/ucp` et la skill d'achat de Trusteed.
+- Aucune modification de base de données. Après la mise à jour, exécutez `bin/magento setup:upgrade && bin/magento setup:di:compile`, puis `bin/magento cache:flush`. En mode production, exécutez `bin/magento setup:static-content:deploy -f` avant `cache:flush` ; en mode developer, supprimez d'abord `generated/code/Trusteed/AgenticCommerce`. Détail complet dans `CHANGELOG.md`.
+
 ### 1.3.23
 
 - Documentation : les guides utilisateur, d'installation et de référence (EN et ES) décrivent désormais ce que fait le module. Ils ne décrivent plus de menu « Trust Receipts », de vérificateur de reçus ni de badge de reçu sur la page de commande : le module n'inclut rien de tout cela. Les reçus n'existent que pour les achats effectués via le checkout MCP de Trusteed, protection activée ; les paiements x402 sont en test (sans argent réel).
