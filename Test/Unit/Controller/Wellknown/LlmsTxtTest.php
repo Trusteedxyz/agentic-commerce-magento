@@ -70,6 +70,15 @@ final class LlmsTxtTest extends TestCase
         self::assertSame('nosniff', $r->headers['X-Content-Type-Options']);
     }
 
+    public function testDiscoveryListsPurchaseSkill(): void
+    {
+        $r = $this->run_('m1', false);
+        self::assertStringContainsString(
+            "\n- [Purchase skill](https://trusteed.xyz/skills/buy-on-trusteed/SKILL.md): step-by-step guide to buying through Trusteed's tools (Agent Skills format).\n",
+            $r->contents
+        );
+    }
+
     public function testNameComesFromStoreInformationFirst(): void
     {
         $r = $this->run_('m1', false, 'View Name', "  Real\n Shop ");
