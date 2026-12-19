@@ -223,8 +223,8 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 - Security: WebMCP bridge script 0.2.2. `window.WebMCP.checkout` no longer places orders (the 0.2.0 script did, without confirmation by the shopper); it makes no request and answers `requires_buyer_confirmation` with the store checkout URL. The bridge only runs when "Enable WebMCP Bridge" is on.
 - Fixed: the WebMCP bridge is now printed on storefront pages (it never was); `search` works for guests through anonymous GraphQL (GraphQL must be enabled); `estimateShipping` accepts `{shippingAddress}` and validates the address; `search` results include `type`. Tools are also registered in `window.toolManager` or `navigator.modelContext` when the browser exposes them.
-- Fixed: `POST /trusteed/webmcp/checkout/` answered HTTP 500 from 1.3.6 to 1.3.23 (wrong CSRF interface namespace). Only stores with "WebMCP checkout tools" switched on were affected; it is off by default.
-- Fixed: the "enforcement not provisioned" admin notice is now registered where the admin area reads it and is shown.
+- Fixed: from 1.3.6 to 1.3.23 a file of the module imported the CSRF interface from a namespace that does not exist, so `bin/magento setup:di:compile` fails on Magento 2.4.7 when it loads that class (`Interface "Magento\Framework\App\Action\CsrfAwareActionInterface" not found`), whatever the settings, and `POST /trusteed/webmcp/checkout/` answered HTTP 500 instead of 404. 1.3.24 fixes the import. This is not a security fix: the endpoint never worked.
+- Fixed: the "enforcement not provisioned" admin notice is now registered for the admin area (it was registered where the admin area does not read it).
 - Added: `/llms.txt` served by the module, with links to `/.well-known/mcp.json`, `/.well-known/ucp` and Trusteed's purchase skill.
 - No database change. After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile`, then `bin/magento cache:flush`. In production mode run `bin/magento setup:static-content:deploy -f` before `cache:flush`; in developer mode delete `generated/code/Trusteed/AgenticCommerce` first. Full detail in `CHANGELOG.md`.
 
