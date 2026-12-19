@@ -54,7 +54,7 @@ Nach der Verbindung veröffentlicht Ihr Shop auf der eigenen Domain:
 
 - `/.well-known/mcp.json`: ein signiertes Manifest mit Identität und Fähigkeiten Ihres Shops. Es listet noch keine Endpunkte auf und ist ein Auffindungsdokument, nicht der MCP-Endpunkt selbst.
 - `/.well-known/ucp`: das UCP-Profil Ihres Shops, von Trusteed erzeugt. Das Modul liefert es von Ihrer Domain aus weiter (HTTP 200, 5 Minuten im Cache); nur wenn Trusteed nicht oder fehlerhaft antwortet und keine aktuelle Kopie vorliegt, leitet es (302) zu Trusteed um.
-- `/llms.txt`: ein kurzer Text, vom Modul ausgeliefert, der auf die beiden Dokumente oben verweist und WebMCP nur erwähnt, wenn Sie es aktiviert haben. Solange der Shop nicht verbunden ist, beantwortet das Modul die Anfrage nicht. Eine physische `pub/llms.txt` hat Vorrang vor der des Moduls.
+- `/llms.txt`: ein kurzer Text, vom Modul ausgeliefert, der auf die beiden Dokumente oben und auf den Kauf-Skill von Trusteed verweist und WebMCP nur erwähnt, wenn Sie es aktiviert haben. Solange der Shop nicht verbunden ist, beantwortet das Modul die Anfrage nicht. Eine physische `pub/llms.txt` hat Vorrang vor der des Moduls.
 - `/nlweb/products`: Ihr für Agenten sichtbarer Katalog als strukturierte Daten.
 
 ### Optional, für Browser-Agenten

@@ -54,7 +54,7 @@ Une fois connectée, votre boutique publie sur son propre domaine :
 
 - `/.well-known/mcp.json` : un manifeste signé avec l'identité et les capacités de votre boutique. Il ne liste pas encore de points d'accès, et c'est un document de découverte, pas le point d'accès MCP lui-même.
 - `/.well-known/ucp` : le profil UCP de votre boutique, généré par Trusteed. Le module le relaie depuis votre domaine (HTTP 200, en cache 5 minutes) ; seulement si Trusteed ne répond pas ou renvoie une erreur et qu'il n'y a pas de copie récente, il redirige (302) vers Trusteed.
-- `/llms.txt` : un court texte, servi par le module, qui renvoie vers les deux documents ci-dessus et ne mentionne WebMCP que si vous l'avez activé. Tant que la boutique n'est pas connectée, le module ne répond pas. Un fichier physique `pub/llms.txt` a priorité sur celui du module.
+- `/llms.txt` : un court texte, servi par le module, qui renvoie vers les deux documents ci-dessus et vers la skill d'achat de Trusteed, et ne mentionne WebMCP que si vous l'avez activé. Tant que la boutique n'est pas connectée, le module ne répond pas. Un fichier physique `pub/llms.txt` a priorité sur celui du module.
 - `/nlweb/products` : votre catalogue visible par les agents sous forme de données structurées.
 
 ### Optionnel, pour les agents de navigateur
