@@ -40,10 +40,10 @@ use Magento\Framework\Phrase;
  *
  * ## Dependencia deliberadamente blanda con Magento_AdminNotification
  *
- * `MessageInterface` vive en `magento/framework`, que ya es dependencia. El
- * módulo NO añade `magento/module-admin-notification` a `composer.json` para no
- * romper instalaciones que lo hayan desactivado: el enganche vive sólo en
- * `etc/di.xml`, y si esa lista no existe el aviso queda inerte sin romper nada.
+ * `MessageInterface` y `MessageList` viven en `magento/framework`, que ya es dependencia. El
+ * módulo NO añade `magento/module-admin-notification` a `composer.json`: el enganche
+ * vive sólo en `etc/adminhtml/di.xml` (en el `etc/di.xml` global lo pisaría el
+ * argumento `messages` del área, ver el comentario de ese fichero).
  */
 class EnforcementNotProvisioned implements MessageInterface
 {

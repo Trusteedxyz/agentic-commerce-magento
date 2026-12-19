@@ -46,9 +46,14 @@ final class DiMessageListTest extends TestCase
         self::assertSame([], $unknown, 'Clase de Magento no verificada contra vendor');
     }
 
-    public function testEnforcementMessageIsRegisteredAsAStringOnTheFrameworkMessageList(): void
+    /**
+     * Va en `etc/adminhtml/di.xml`, no en el global: los módulos core registran `messages` en el área adminhtml y
+     * `ObjectManager\Config\Config` mezcla área y global con `array_replace` de un solo nivel, de modo que el
+     * argumento `messages` del área sustituye al global entero y el item de Trusteed se perdería.
+     */
+    public function testEnforcementMessageIsRegisteredAsAStringOnTheAdminhtmlMessageList(): void
     {
-        $xml = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 5) . '/etc/di.xml'));
+        $xml = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 5) . '/etc/adminhtml/di.xml'));
         $items = $xml->xpath('//type[@name="' . self::MESSAGE_LIST . '"]/arguments/argument[@name="messages"]/item');
         self::assertCount(1, $items);
         self::assertSame('trusteed_enforcement_not_provisioned', (string) $items[0]['name']);
@@ -57,5 +62,11 @@ final class DiMessageListTest extends TestCase
             'Trusteed\\AgenticCommerce\\Model\\System\\Message\\EnforcementNotProvisioned',
             trim((string) $items[0])
         );
+    }
+
+    public function testGlobalDiXmlDoesNotRegisterTheMessageList(): void
+    {
+        $xml = simplexml_load_string((string) file_get_contents(dirname(__DIR__, 5) . '/etc/di.xml'));
+        self::assertSame([], $xml->xpath('//type[@name="' . self::MESSAGE_LIST . '"]'), 'El área adminhtml lo pisaría');
     }
 }
