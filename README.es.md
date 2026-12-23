@@ -54,7 +54,8 @@ Una vez conectada, tu tienda publica en su propio dominio:
 
 - `/.well-known/mcp.json`: un manifiesto firmado con la identidad y las capacidades de tu tienda. Todavía no lista endpoints, y es un documento de descubrimiento, no el endpoint MCP en sí.
 - `/.well-known/ucp`: el perfil UCP de tu tienda, generado por Trusteed. El módulo lo reenvía desde tu dominio (HTTP 200, en caché 5 minutos); solo si Trusteed no responde o responde con error y no hay copia reciente redirige (302) a Trusteed.
-- `/llms.txt`: un texto breve, servido por el módulo, que enlaza los dos documentos anteriores y la skill de compra de Trusteed, y menciona WebMCP solo si lo has activado. Mientras la tienda no esté conectada, el módulo no lo atiende. Un `pub/llms.txt` físico tiene prioridad sobre el del módulo.
+- `/.well-known/agent-card.json`: la agent card de tu tienda, generada por Trusteed. El módulo comprueba que es un objeto JSON y la sirve sin cambios, y guarda una copia en la caché de Magento durante 5 minutos (un fallo, 1 minuto). Si Trusteed no responde, devuelve un error o no conoce la tienda, contesta un 404 JSON (`agent_card_unavailable`). Mientras la tienda no esté conectada, el módulo no lo atiende y se muestra la página 404 normal de Magento.
+- `/llms.txt`: un texto breve, servido por el módulo, que enlaza los tres documentos anteriores y la skill de compra de Trusteed, y menciona WebMCP solo si lo has activado. Mientras la tienda no esté conectada, el módulo no lo atiende. Un `pub/llms.txt` físico tiene prioridad sobre el del módulo.
 - `/nlweb/products`: tu catálogo visible para agentes como datos estructurados.
 
 ### Opcional, para agentes de navegador
@@ -208,6 +209,13 @@ Esta pestaña dentro de **Trust** responde a una pregunta: cuando un agente de c
 Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con el motivo. Nunca se descarta en silencio ni cuenta como aprobada. Algunas comprobaciones necesitan tu tienda conectada, pedidos entregados o una compra de agente ya hecha; la página lo dice en lugar de dejar un hueco. El análisis externo se solicita una vez al día y cada resultado muestra su fecha. El detalle de cada comprobación está en la [Guía de usuario](docs/USER_GUIDE_ES.md).
 
 ## Registro de cambios
+
+### 1.3.25
+
+- Añadido: `/.well-known/agent-card.json` lo sirve ahora el módulo: la agent card de Trusteed para tu tienda, comprobada como objeto JSON y servida sin cambios. Se guarda en caché en el servidor (ficha válida 5 minutos, fallo 1 minuto; una query string no la esquiva), de modo que la ruta no puede hacer que tu tienda llame a la API de Trusteed en cada petición. Si Trusteed no responde, devuelve un error o no conoce la tienda, contesta un 404 JSON (`agent_card_unavailable`), nunca HTML ni un 500; si el módulo no está conectado, se muestra la página 404 normal de Magento. `/llms.txt` la enlaza ahora, y los snippets del servidor web y la guía incluyen la ruta.
+- Tests: las cinco clases de test de conformidad que CI excluía ahora se ejecutan en CI, y un test de transporte HTTPS real cubre redirecciones, comprobación del certificado, tamaño, tiempo máximo y cabeceras de firma. Suite unitaria: 882 tests, 3344 aserciones en PHP 8.2 y 8.3. `setup:di:compile` completo en modo producción: sin errores en Magento 2.4.7-p4 con PHP 8.3.
+- Probada en una tienda de demostración (Magento 2.4.7-p4, PHP 8.3, modo developer): la ficha servida es idéntica, byte a byte, a la de la API; 30 peticiones con la ficha en caché hacen 0 llamadas a la API y 10 con la caché vacía hacen 1; los fallos probados responden 404 con un solo aviso; al volver a la 1.3.24 quedan los mismos ficheros y los mismos estados HTTP. No medido: modo producción, tráfico real, una compra, Magento 2.4.8, Adobe Commerce.
+- Viniendo de la 1.3.24 no hay cambios en la base de datos: no hace falta `setup:upgrade` (desde la 1.3.20 o anteriores sigue haciendo falta). En modo producción ejecuta `bin/magento setup:di:compile` y después `bin/magento cache:flush`; en modo developer borra antes `generated/code/Trusteed/AgenticCommerce`. Esta versión no corrige nada más. Detalle completo en `CHANGELOG.md`.
 
 ### 1.3.24
 

@@ -29,7 +29,7 @@ class SpaShell extends Template
 {
     private const DEFAULT_API_BASE = 'https://api.trusteed.xyz';
 
-    // Reuse the connector wizard values — Paco only fills these once during onboarding.
+    // Reuse the connector wizard values — the merchant only fills these once during onboarding.
     // No duplicate "Embed" config group is exposed.
     private const CONFIG_API_BASE = 'trusteed_general/general/api_base_url';
     private const CONFIG_MERCHANT_ID = 'trusteed_general/general/merchant_id';

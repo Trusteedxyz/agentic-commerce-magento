@@ -4,7 +4,7 @@
  *
  * On Adobe Commerce Cloud, Nginx is managed by Fastly/Magento Platform and
  * cannot be modified directly. Instead, configure web.locations in
- * .magento.app.yaml to pass /.well-known/mcp.json through to PHP.
+ * .magento.app.yaml to pass /.well-known/mcp.json and /.well-known/agent-card.json through to PHP.
  *
  * NO PHP CODE IS NEEDED IN THIS FILE for ACC. The comment below contains
  * the required .magento.app.yaml snippet. This file is included in the
@@ -18,6 +18,8 @@
  *       root: "pub"
  *       rules:
  *         "^/mcp\\.json$":
+ *           passthru: "/index.php"
+ *         "^/agent-card\\.json$":
  *           passthru: "/index.php"
  *       allow: false
  *       scripts: false

@@ -66,6 +66,7 @@ final class LlmsTxtTest extends TestCase
         self::assertStringStartsWith("# Acme Shop\n", $r->contents);
         self::assertStringContainsString('https://shop.example/.well-known/mcp.json', $r->contents);
         self::assertStringContainsString('https://shop.example/.well-known/ucp', $r->contents);
+        self::assertStringContainsString('- [Agent card](https://shop.example/.well-known/agent-card.json):', $r->contents);
         self::assertStringNotContainsString('WebMCP', $r->contents);
         self::assertSame('nosniff', $r->headers['X-Content-Type-Options']);
     }

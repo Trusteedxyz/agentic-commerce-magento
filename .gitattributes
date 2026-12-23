@@ -1,2 +1,7 @@
 # Los PDF de docs/pdf son una copia vieja de las guias: no viajan en git archive ni en dists de composer.
 docs/pdf export-ignore
+# Maintainer-only files: not part of the package.
+docs/test-fixtures.md export-ignore
+bin/check-public-text.sh export-ignore
+.public-text-allow export-ignore
+.phpunit.result.cache export-ignore

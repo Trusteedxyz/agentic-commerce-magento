@@ -21,10 +21,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           tools: composer
+      - name: Public text check (no internal notes in a public repository)
+        env:
+          # Names of stores and people that must not appear; kept as a repository secret, never in the repo.
+          PUBLIC_TEXT_FORBIDDEN: ${{ secrets.PUBLIC_TEXT_FORBIDDEN }}
+        run: |
+          if [ -z "$PUBLIC_TEXT_FORBIDDEN" ]; then
+            echo "::warning title=Public text check::The PUBLIC_TEXT_FORBIDDEN secret is not set: names of stores and people were NOT checked."
+            echo "### Public text check: names of stores and people were NOT checked (secret PUBLIC_TEXT_FORBIDDEN missing)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          bash bin/check-public-text.sh
+      - name: Public text check of the commit messages
+        env:
+          PUBLIC_TEXT_FORBIDDEN: ${{ secrets.PUBLIC_TEXT_FORBIDDEN }}
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          # the commits of the push, or of the pull request against its base; a new branch or a forced push
+          # (the "before" commit is gone) falls back to the last commit
+          if [ "$EVENT" = pull_request ]; then range="origin/$BASE_REF..HEAD"
+          elif [ -n "$BEFORE" ] && ! [ "$BEFORE" = 0000000000000000000000000000000000000000 ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then range="$BEFORE..$SHA"
+          else range="HEAD~1..HEAD"; fi
+          bash bin/check-public-text.sh --commits "$range"
       - name: Syntax check (php -l)
         run: |
           out=$(find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l 2>&1 | grep -v '^No syntax errors detected' || true)
@@ -43,9 +68,6 @@ jobs:
           }
           JSON
           COMPOSER=composer-unit-test.json composer install --no-interaction --no-progress
-      # shortcut: these tests need shared conformance fixtures that are not distributed with this repo; re-enable once the fixtures ship here.
-      # 5 classes are excluded in a phpunit.xml generated here (the repo's own is gitignored); the rest of
-      # Test/Unit runs. --filter does not work: the OfflineSafetyValve data provider fails at discovery.
       - name: PHPUnit (Test/Unit)
         run: |
           cat > phpunit.xml <<'XML'
@@ -55,11 +77,6 @@ jobs:
               <testsuite name="Unit">
                 <directory>Test/Unit</directory>
                 <exclude>Test/Unit/bootstrap.php</exclude>
-                <exclude>Test/Unit/Enforcement/CompressedSnapshotConformanceTest.php</exclude>
-                <exclude>Test/Unit/Enforcement/DegradedEnforcementConformanceTest.php</exclude>
-                <exclude>Test/Unit/Enforcement/FailurePolicyConformanceTest.php</exclude>
-                <exclude>Test/Unit/Enforcement/OfflineSafetyValveConformanceTest.php</exclude>
-                <exclude>Test/Unit/Observer/CheckoutSubmitBeforeDegradedSnapshotTest.php</exclude>
               </testsuite>
             </testsuites>
           </phpunit>

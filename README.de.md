@@ -54,7 +54,8 @@ Nach der Verbindung veröffentlicht Ihr Shop auf der eigenen Domain:
 
 - `/.well-known/mcp.json`: ein signiertes Manifest mit Identität und Fähigkeiten Ihres Shops. Es listet noch keine Endpunkte auf und ist ein Auffindungsdokument, nicht der MCP-Endpunkt selbst.
 - `/.well-known/ucp`: das UCP-Profil Ihres Shops, von Trusteed erzeugt. Das Modul liefert es von Ihrer Domain aus weiter (HTTP 200, 5 Minuten im Cache); nur wenn Trusteed nicht oder fehlerhaft antwortet und keine aktuelle Kopie vorliegt, leitet es (302) zu Trusteed um.
-- `/llms.txt`: ein kurzer Text, vom Modul ausgeliefert, der auf die beiden Dokumente oben und auf den Kauf-Skill von Trusteed verweist und WebMCP nur erwähnt, wenn Sie es aktiviert haben. Solange der Shop nicht verbunden ist, beantwortet das Modul die Anfrage nicht. Eine physische `pub/llms.txt` hat Vorrang vor der des Moduls.
+- `/.well-known/agent-card.json`: die Agent Card Ihres Shops, von Trusteed erzeugt. Das Modul prüft, dass sie ein JSON-Objekt ist, liefert sie unverändert aus und hält eine Kopie 5 Minuten im Magento-Cache (einen Fehler 1 Minute). Antwortet Trusteed nicht, liefert einen Fehler oder kennt den Shop nicht, antwortet das Modul mit einem JSON-404 (`agent_card_unavailable`). Solange der Shop nicht verbunden ist, beantwortet das Modul die URL nicht und die normale 404-Seite von Magento erscheint.
+- `/llms.txt`: ein kurzer Text, vom Modul ausgeliefert, der auf die drei Dokumente oben und auf den Kauf-Skill von Trusteed verweist und WebMCP nur erwähnt, wenn Sie es aktiviert haben. Solange der Shop nicht verbunden ist, beantwortet das Modul die Anfrage nicht. Eine physische `pub/llms.txt` hat Vorrang vor der des Moduls.
 - `/nlweb/products`: Ihr für Agenten sichtbarer Katalog als strukturierte Daten.
 
 ### Optional, für Browser-Agenten
@@ -208,6 +209,13 @@ Dieser Tab in **Trust** beantwortet eine Frage: Bekommt ein KI-Einkaufsagent, de
 Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründung angezeigt. Sie wird nie stillschweigend weggelassen und nie als bestanden gezählt. Einige Prüfungen setzen einen verbundenen Shop, gelieferte Bestellungen oder einen bereits erfolgten Agentenkauf voraus; die Seite sagt das, statt eine Lücke zu lassen. Die externe Analyse wird einmal täglich angefordert, und jedes Ergebnis zeigt sein Datum. Die Details jeder Prüfung stehen im [Benutzerhandbuch](docs/USER_GUIDE.md).
 
 ## Änderungsprotokoll
+
+### 1.3.25
+
+- Neu: `/.well-known/agent-card.json` wird jetzt vom Modul ausgeliefert: die Agent Card von Trusteed für Ihren Shop, als JSON-Objekt geprüft und unverändert ausgeliefert. Sie wird auf dem Server zwischengespeichert (gültige Karte 5 Minuten, Fehler 1 Minute; ein Query-String umgeht das nicht), sodass die Route Ihren Shop nicht bei jeder Anfrage die Trusteed-API aufrufen lassen kann. Antwortet Trusteed nicht, liefert einen Fehler oder kennt den Shop nicht, antwortet das Modul mit einem JSON-404 (`agent_card_unavailable`), nie mit HTML oder einem 500; ist das Modul nicht verbunden, erscheint die normale 404-Seite von Magento. `/llms.txt` verlinkt sie jetzt, und die Webserver-Snippets und die Anleitung nennen die Route.
+- Tests: Die fünf Konformitäts-Testklassen, die die CI ausschloss, laufen jetzt in der CI, und ein Test mit echtem HTTPS-Transport deckt Weiterleitungen, Zertifikatsprüfung, Größe, Zeitlimit und Signatur-Header ab. Unit-Suite: 882 Tests, 3344 Assertions unter PHP 8.2 und 8.3. Vollständiges `setup:di:compile` im Produktionsmodus: ohne Fehler unter Magento 2.4.7-p4 mit PHP 8.3.
+- Auf einem Demonstrations-Shop ausprobiert (Magento 2.4.7-p4, PHP 8.3, Developer-Modus): Die ausgelieferte Karte ist Byte für Byte identisch mit der der API; 30 Anfragen bei zwischengespeicherter Karte führen zu 0 Aufrufen der API, 10 bei leerem Cache zu 1; die geprüften Fehler antworten mit 404 und genau einer Warnung; nach der Rückkehr zu 1.3.24 sind Dateien und HTTP-Status wieder dieselben. Nicht gemessen: Produktionsmodus, echter Datenverkehr, ein Kauf, Magento 2.4.8, Adobe Commerce.
+- Von 1.3.24 aus keine Datenbankänderung: `setup:upgrade` ist nicht nötig (ab 1.3.20 oder früher weiterhin schon). Im Produktionsmodus `bin/magento setup:di:compile` ausführen, danach `bin/magento cache:flush`; im Developer-Modus zuvor `generated/code/Trusteed/AgenticCommerce` löschen. Diese Version behebt sonst nichts. Details in `CHANGELOG.md`.
 
 ### 1.3.24
 

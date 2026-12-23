@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Trusteed\AgenticCommerce\Test\Unit\Enforcement;
 
 use PHPUnit\Framework\TestCase;
+use Trusteed\AgenticCommerce\Test\Unit\Support\ConformanceFixtures;
 use Trusteed\AgenticCommerce\Enforcement\FailurePolicy;
 
 /**
@@ -22,9 +23,7 @@ final class FailurePolicyConformanceTest extends TestCase
 {
     private static function fixture(): array
     {
-        $path = __DIR__ . '/../../../../shared/src/enforcement/__fixtures__/platform-flow-conformance.json';
-        $json = json_decode((string) file_get_contents($path), true);
-        self::assertIsArray($json, 'el fixture tiene que ser alcanzable desde el monorepo');
+        $json = ConformanceFixtures::load('platform-flow-conformance.json');
         return $json;
     }
 

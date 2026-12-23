@@ -14,6 +14,7 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Quote\Model\Quote;
 use PHPUnit\Framework\TestCase;
+use Trusteed\AgenticCommerce\Test\Unit\Support\ConformanceFixtures;
 use Psr\Log\LoggerInterface;
 use Trusteed\AgenticCommerce\Observer\CheckoutSubmitBefore;
 use Trusteed\AgenticCommerce\Service\AgentTokenVerifier;
@@ -83,9 +84,7 @@ final class CheckoutSubmitBeforeDegradedSnapshotTest extends TestCase
 
     private static function fixturePayload(): array
     {
-        $path = __DIR__ . '/../../../../shared/src/enforcement/__fixtures__/platform-flow-conformance.json';
-        $json = json_decode((string) file_get_contents($path), true);
-        self::assertIsArray($json);
+        $json = ConformanceFixtures::load('platform-flow-conformance.json');
         return $json['snapshotResolverShape']['snapshotPayload'];
     }
 
@@ -538,9 +537,7 @@ final class CheckoutSubmitBeforeDegradedSnapshotTest extends TestCase
     /** @return array<string,mixed> Sección `compressedSnapshot` del fixture compartido. */
     private static function compressed(): array
     {
-        $path = __DIR__ . '/../../../../shared/src/enforcement/__fixtures__/platform-flow-conformance.json';
-        $json = json_decode((string) file_get_contents($path), true);
-        self::assertIsArray($json);
+        $json = ConformanceFixtures::load('platform-flow-conformance.json');
         return $json['compressedSnapshot'];
     }
 

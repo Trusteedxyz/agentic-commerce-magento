@@ -1,6 +1,6 @@
 # Guía de Instalación — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.3.24 · Magento Open Source y Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
+Versión 1.3.25 · Magento Open Source y Adobe Commerce 2.4.7 / 2.4.8 · PHP 8.2+
 
 ---
 
@@ -299,7 +299,7 @@ O deje que el módulo lo compruebe por usted, incluida la reescritura del servid
 bin/magento trusteed:check-webserver
 ```
 
-Las rutas de frontend del módulo son `nlweb` (endpoint de catálogo) y `trusteed` (`/trusteed/webmcp/checkout`, que solo usan las herramientas de checkout WebMCP). `/.well-known/mcp.json` y `/.well-known/ucp` los sirve un router propio, no un `frontName`.
+Las rutas de frontend del módulo son `nlweb` (endpoint de catálogo) y `trusteed` (`/trusteed/webmcp/checkout`, que solo usan las herramientas de checkout WebMCP). `/.well-known/mcp.json`, `/.well-known/ucp` y `/.well-known/agent-card.json` los sirve un router propio, no un `frontName`.
 
 ### 7.4 Comprobar el panel de administración
 

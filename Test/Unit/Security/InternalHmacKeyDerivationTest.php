@@ -17,7 +17,7 @@ require_once __DIR__ . '/../../../Model/Security/InternalHmacKeys.php';
  * deriva del `webhook_secret` de la conexión, el mismo que ya recibe el módulo al conectar. Sustituye
  * al «Internal HMAC Secret» global que ningún comerciante podía obtener.
  *
- * El vector es COMÚN con la API (Node): specs/050-magento-integration/fixtures/internal-hmac-key-derivation.json.
+ * El vector es COMÚN con la API (Node): `Test/Unit/_files/internal-hmac-key-derivation.json`.
  */
 final class InternalHmacKeyDerivationTest extends TestCase
 {
@@ -33,7 +33,7 @@ final class InternalHmacKeyDerivationTest extends TestCase
     public function testLocalCopyIsByteIdenticalToTheSharedOriginal(): void
     {
         if (!is_file(self::ORIGINAL)) {
-            self::markTestSkipped('El original vive en el monorepo (specs/050-magento-integration/fixtures); el repo público no lo trae.');
+            self::markTestSkipped('El original no se distribuye con este repositorio.');
         }
         self::assertSame(file_get_contents(self::ORIGINAL), file_get_contents(self::FIXTURE));
     }

@@ -48,4 +48,26 @@ final class DocsPdfExcludedFromPackageTest extends TestCase
         }
         self::assertSame([], $linked);
     }
+
+    /** @return array<string, array{0:string}> */
+    public static function maintainerOnly(): array
+    {
+        return [
+            'fixtures guide' => ['docs/test-fixtures.md'],
+            'public text check' => ['bin/check-public-text.sh'],
+            'public text exceptions' => ['.public-text-allow'],
+            'phpunit cache' => ['.phpunit.result.cache'],
+        ];
+    }
+
+    /** @dataProvider maintainerOnly */
+    public function testMaintainerOnlyFilesAreExcludedFromEveryPackagingRoute(string $path): void
+    {
+        $script = (string) file_get_contents(self::ROOT . '/bin/package-marketplace.sh');
+        self::assertSame(1, preg_match_all('/--exclude\s+"' . preg_quote($path, '/') . '"/', $script), 'zip script');
+        $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
+        self::assertContains('/' . $path, $composer['archive']['exclude'] ?? [], 'composer archive');
+        $attrs = (string) file_get_contents(self::ROOT . '/.gitattributes');
+        self::assertSame(1, preg_match_all('/^' . preg_quote($path, '/') . '\s+export-ignore\s*$/m', $attrs), 'git archive');
+    }
 }

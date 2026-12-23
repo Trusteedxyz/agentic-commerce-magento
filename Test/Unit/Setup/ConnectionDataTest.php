@@ -16,7 +16,7 @@ require_once __DIR__ . '/../../../Model/Setup/ConnectionData.php';
  */
 final class ConnectionDataTest extends TestCase
 {
-    private const STORE_ID = '6ed1ef88-1bbf-413a-9a33-c98f9ee6c56e';
+    private const STORE_ID = '00000000-0000-4000-8000-000000000000';
 
     /** @return array<string, string> */
     private function exchanged(string $storeId = self::STORE_ID): array

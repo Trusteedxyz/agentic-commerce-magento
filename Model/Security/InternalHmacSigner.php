@@ -56,7 +56,7 @@ class InternalHmacSigner
      * Clave HMAC interna POR CONEXIÓN: HMAC-SHA256 de una etiqueta fija con el `webhook_secret` de
      * la conexión como CLAVE (tercer argumento de hash_hmac). Es el HEX de 64 caracteres, como
      * CADENA, el secreto con el que se firma después. Idéntico byte a byte a la derivación de la API
-     * (vector común en specs/050-magento-integration/fixtures/internal-hmac-key-derivation.json).
+     * (vector común con la API: `Test/Unit/_files/internal-hmac-key-derivation.json`).
      */
     public function deriveConnectionKey(string $webhookSecret): string
     {

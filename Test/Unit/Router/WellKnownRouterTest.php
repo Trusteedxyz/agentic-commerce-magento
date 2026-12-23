@@ -8,6 +8,7 @@ require_once __DIR__ . '/../stubs/MagentoWebmcpStubs.php';
 require_once __DIR__ . '/../stubs/MagentoLlmsStubs.php';
 require_once __DIR__ . '/../../../Controller/Wellknown/McpManifest.php';
 require_once __DIR__ . '/../../../Controller/Wellknown/UcpProfile.php';
+require_once __DIR__ . '/../../../Controller/Wellknown/AgentCard.php';
 require_once __DIR__ . '/../../../Controller/Wellknown/LlmsTxt.php';
 require_once __DIR__ . '/../../../Router/WellKnownRouter.php';
 
@@ -15,6 +16,7 @@ use Magento\Framework\App\ActionFactory;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\RequestInterface;
 use PHPUnit\Framework\TestCase;
+use Trusteed\AgenticCommerce\Controller\Wellknown\AgentCard;
 use Trusteed\AgenticCommerce\Controller\Wellknown\LlmsTxt;
 use Trusteed\AgenticCommerce\Router\WellKnownRouter;
 
@@ -61,5 +63,16 @@ final class WellKnownRouterTest extends TestCase
         self::assertNotNull($this->match('/.well-known/mcp.json', ''));
         self::assertNotNull($this->match('/.well-known/ucp', ''));
         self::assertNull($this->match('/other', 'm1'));
+    }
+
+    public function testAgentCardIsLeftTo404WhenNotConnected(): void
+    {
+        self::assertNull($this->match('/.well-known/agent-card.json', ''));
+        self::assertNull($this->match('/.well-known/agent-card.json', '  '));
+    }
+
+    public function testAgentCardIsServedWhenConnected(): void
+    {
+        self::assertSame(AgentCard::class, $this->match('/.well-known/agent-card.json', 'm1')->class);
     }
 }

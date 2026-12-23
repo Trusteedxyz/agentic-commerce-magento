@@ -42,6 +42,10 @@ zip -r "${PACKAGE_PATH}" . \
   --exclude "phpunit.xml" \
   --exclude "Test/*" \
   --exclude "docs/pdf/*" \
+  --exclude "docs/test-fixtures.md" \
+  --exclude "bin/check-public-text.sh" \
+  --exclude ".public-text-allow" \
+  --exclude ".phpunit.result.cache" \
   --exclude "node_modules/*" \
   --exclude "*.DS_Store" \
   --exclude "__MACOSX/*"

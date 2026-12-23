@@ -1,6 +1,6 @@
 # Reference Manual — Trusteed Agentic Commerce for Magento 2
 
-Version 1.3.24 · Technical Reference for Developers and System Integrators
+Version 1.3.25 · Technical Reference for Developers and System Integrators
 
 ---
 
@@ -251,6 +251,7 @@ in **System → Permissions → User Roles → [Role] → Role Resources**.
 | `/nlweb/wellknown/mcpmanifest` | `Controller/Wellknown/McpManifest`                        | Returns the MCP manifest JSON           |
 | `/trusteed/webmcp/checkout`    | `Controller/Webmcp/Checkout`                              | WebMCP checkout tools backend           |
 | `/.well-known/ucp`             | `Controller/Wellknown/UcpProfile` (via `WellKnownRouter`) | Store UCP profile, cached 5 min         |
+| `/.well-known/agent-card.json` | `Controller/Wellknown/AgentCard` (via `WellKnownRouter`)  | Store agent card, cached 5 min          |
 
 `/.well-known/mcp.json` is the canonical manifest URL and the one agents use. It is
 **not** reached through the `nlweb` frontName: it is matched by
@@ -540,6 +541,7 @@ HTTPS and are validated by `ApiBaseUrlValidator` (SSRF guard).
 | `GET`  | `/v1/rules/snapshot/<merchantId>`                         | Per-request cache miss                                                                              | `X-Trusteed-Signature` (HMAC)                                  | 5 s     |
 | `POST` | `/v1/agent-events/nonce-consume`                          | After token verification                                                                            | `X-Trusteed-Signature` (HMAC)                                  | 5 s     |
 | `GET`  | `/.well-known/jwks.json`                                  | Snapshot signature verification                                                                     | none (public keys)                                             | 5 s     |
+| `GET`  | `/.well-known/agent-card.json?store=<merchantId>`         | Agent card, only when the server cache is empty (valid 300 s, failure 60 s)                                   | none                                                           | 5 s     |
 | `POST` | `/api/v1/webhook/magento/<connectionId>`                  | Outbox delivery (order/shipment/refund)                                                             | `X-Trusteed-Signature` (HMAC)                                  | 10 s    |
 | `POST` | `/api/v1/internal/magento/lag-heartbeat`                  | Every minute (lag monitor cron)                                                                     | `X-Internal-Auth` (HMAC)                                       | 10 s    |
 | `POST` | `/api/v1/internal/magento/event`                          | Install-event data patch                                                                            | `X-Internal-Auth` (HMAC)                                       | 10 s    |
@@ -548,7 +550,7 @@ HTTPS and are validated by `ApiBaseUrlValidator` (SSRF guard).
 | `POST` | `/api/v1/auth/introspect`                                 | Setup Wizard token introspection                                                                    | bearer token under test                                        | 5 s     |
 | `POST` | `/platform/magento/validate-connect-token`                | Setup Wizard connect                                                                                | connect token                                                  | 5 s     |
 | `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Health tab render                                                                                   | `X-Trusteed-Signature` (HMAC)                                  | 6 s     |
-| `POST` | `/api/v1/coupon-attempts-failed`                          | Invalid coupon observer (present but not registered in events.xml: this call is not made in 1.3.24) | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
+| `POST` | `/api/v1/coupon-attempts-failed`                          | Invalid coupon observer (present but not registered in events.xml: this call is not made in 1.3.25) | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
 | `POST` | `/api/v1/checkout-failures`                               | Payment-failed observer                                                                             | `X-Trusteed-Signature` (HMAC)                                  | 1.5 s   |
 | `POST` | `/v1/embed/magento/issue-token`                           | Admin SPA token issuance                                                                            | `X-Embed-Magento-Secret` (per-connection `embed_secret`)       | 10 s    |
 | `POST` | `/v1/embed/support/report`                                | Admin "Send diagnostics"                                                                            | `Authorization: Bearer <integration_token>` + `X-Embed-Source` | 10 s    |
@@ -556,6 +558,8 @@ HTTPS and are validated by `ApiBaseUrlValidator` (SSRF guard).
 | `GET`  | `/api/v1/agents/<agentIdHash>/cross-merchant-abuse-check` | Agent history signals                                                                               | `X-Trusteed-Signature` (HMAC)                                  | 3 s     |
 | `GET`  | `/api/v1/merchants/<merchantId>/disputes/count`           | Agent history signals                                                                               | `X-Trusteed-Signature` (HMAC)                                  | 3 s     |
 | `GET`  | `/api/v1/health`                                          | `ApiBaseUrlValidator` reachability probe                                                            | none                                                           | 5 s     |
+
+**Agent card and its lock.** While one request fills the agent-card cache it holds a lock (waiting at most 2 seconds); a request that cannot get the lock and finds nothing cached answers `404` with `Cache-Control: no-store` and never calls the API. The lock name changes every minute, so a lock left behind by a process that died abruptly (with `lock/provider=cache` Magento may keep it up to 7200 seconds) can only hold back the store for the minute it belongs to. Around a change of minute two requests may therefore call the API at the same time; if one of them fails, it does not replace a valid card the other stored.
 
 **Timeouts are not uniform** — they differ per caller, as listed above:
 `EnforcementClient` and `ApiBaseUrlValidator` use 5 s, `Manifest\Builder` 5 s

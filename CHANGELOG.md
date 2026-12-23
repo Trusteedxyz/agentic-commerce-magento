@@ -4,6 +4,33 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
+## [1.3.25] - 2026-12-23
+
+### Added
+- `/.well-known/agent-card.json` is now served by the module. It requests the agent card Trusteed generates for your store (`{api_base}/.well-known/agent-card.json?store=<merchant_id>`), checks that the answer is a JSON object and serves it unchanged, with HTTP 200, `application/json`, `X-Content-Type-Options: nosniff`, `Access-Control-Allow-Origin: *` and `Cache-Control: public, max-age=300`, plus the signature headers (`X-JWS-Signature`, `X-JWS-Kid`, `X-JWS-Signed-At`, `X-Manifest-Hash`) when Trusteed sends them. `/llms.txt` now links to it.
+- The card is cached on the server, in the Magento cache, as the UCP profile is: a valid card for 300 seconds, a failure for 60 seconds. The cache key is the API base and the store only, so a query string such as `?x=1` does not bypass it, and the route cannot be used to make your store call the Trusteed API on every request. When the cache is empty, concurrent requests wait up to 2 seconds for one Magento lock and one of them calls Trusteed (two around a change of minute, because the lock name changes then; a failed call never replaces a valid card that another request stored meanwhile) (the UCP profile has no such guard). A request that cannot get the lock and finds nothing cached answers the JSON 404 below with `Cache-Control: no-store` and does not call Trusteed. The lock name changes every minute: with `lock/provider=cache` Magento may keep a lock up to 7200 seconds if the process holding it dies abruptly, and with the per-minute name such a lock can only hold the route back for that minute. One warning is logged per cached failure, not per request.
+- The call goes through the same host guard as the UCP route, uses https only, follows no redirects, gives up after 3 seconds to connect and 5 in total, accepts at most 256 KiB, and an incomplete response counts as a failure.
+- Failures: a JSON 404 (`{"error":"agent_card_unavailable"}`, also with `nosniff`, CORS and `max-age=60`) if the store does not exist in Trusteed, Trusteed does not answer, answers with an error or sends something that is not a JSON object. If the module is not connected (no `merchant_id`) it does not answer this route and Magento's normal 404 page (HTML) is shown, as with `/llms.txt`.
+- The Nginx, Apache and Adobe Commerce Cloud snippets and `docs/setup/magento-webserver.md` list this route where `/.well-known/mcp.json` already was. `bin/magento trusteed:check-webserver` still checks `mcp.json` only.
+
+### Changed
+- Comments and placeholder values in a few classes and tests were reworded (`IntegrationTokenProvisioner`, `SpaShell`, `Issue`, `InternalHmacSigner`, `AgentTokenVerifier`). No behaviour change.
+
+### Tests
+- The five conformance test classes, which CI excluded, now run in CI. They read the sanitised fixtures of 1.3.24 in `Test/fixtures` through one helper. `docs/test-fixtures.md` now says that a fixture must be sanitised before it is refreshed and what it must not contain; CI runs `bin/check-public-text.sh`, which fails on internal notes, keys, tokens, e-mail addresses, ids, hosting and tunnel domains (per-line exceptions, each with a reason, live in `.public-text-allow`). `docs/test-fixtures.md`, `bin/check-public-text.sh`, `.public-text-allow` and the cache file of PHPUnit are left out of the package.
+- Unit suite, read from the log of the final run on PHP 8.2 and 8.3: 882 tests with 3344 assertions on both versions, 2 skipped, `php -l` clean on 188 files. The five conformance classes that CI used to exclude are part of that count.
+- The new tests include a real HTTPS transport test: a local TLS server started by the test checks that no redirect is followed, the certificate and its host name are verified, an oversized or truncated answer is rejected, the timeout applies, plain http is never requested and the signature headers are forwarded.
+
+### Measured
+- A full `bin/magento setup:di:compile` in production mode (`MAGE_MODE=production`) finished without errors (exit code 0, 42 seconds) in a disposable container started without network (its log shows only the loopback interface and a failed outbound request), with Magento 2.4.7-p4 and PHP 8.3 and this module installed. The generated code includes an interceptor for the new `AgentCard` controller and the DI metadata includes `AgentCardRelay`.
+- Run on a demonstration store (Magento 2.4.7-p4, taken from its `magento2-base` package, with PHP 8.3.35, in developer mode) by installing this version over 1.3.24 and then going back to 1.3.24: the card served was identical, byte for byte, to the one the API returns; 30 requests with different query strings while the card was cached made 0 calls to the API; with an empty cache, 10 requests made 1 call; for an unknown store, an API that refuses the connection, an API that accepts the connection and never answers (one connection in five requests) and an API with no route, the answer was the JSON 404 with a single warning logged each time; a store that is not connected answered Magento's normal HTML 404; the card was served again after the failures; and after going back to 1.3.24 the module files were identical to the copy taken before and the nine routes tried returned the same HTTP status as before.
+- Not measured: production mode, real traffic, a purchase, Magento 2.4.8 and Adobe Commerce.
+
+### Upgrade
+- Coming from 1.3.24: no database change, `setup:upgrade` is not needed. Coming from 1.3.20 or earlier, `setup:upgrade` is still required (see 1.3.23).
+- Because a controller class and a relay class are added, in production mode run `bin/magento setup:di:compile`, then `bin/magento cache:flush`; in developer mode delete `generated/code/Trusteed/AgenticCommerce` first.
+- This version fixes nothing else.
+
 ## [1.3.24] - 2026-12-19
 
 ### Security

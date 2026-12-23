@@ -191,7 +191,7 @@ class AgentTokenVerifierTest extends TestCase
         $this->assertSame('merchant_id_mismatch', $result['error']);
     }
 
-    /** TV-09b SEC-238: a token without merchantId is rejected (canonical schema requires it). */
+    /** TV-09b: a token without merchantId is rejected (canonical schema requires it). */
     public function testTV09bMissingMerchantIdRejected(): void
     {
         $claims = $this->baseClaims();

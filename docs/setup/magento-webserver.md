@@ -1,10 +1,11 @@
-# Webserver Configuration for /.well-known/mcp.json
+# Webserver Configuration for /.well-known/mcp.json and /.well-known/agent-card.json
 
 The Trusteed AgenticCommerce module serves its agent-discovery manifest at
-`/.well-known/mcp.json`. Magento's standard PHP routing only runs after the
+`/.well-known/mcp.json` and the agent card Trusteed generates for your store
+at `/.well-known/agent-card.json`. Magento's standard PHP routing only runs after the
 webserver checks for a static file at the requested path. Because no static
-file exists at `/.well-known/mcp.json`, your webserver must be configured to
-forward that specific path to PHP/Magento.
+file exists at those paths, your webserver must be configured to
+forward them to PHP/Magento. `trusteed:check-webserver` checks `mcp.json` only.
 
 After making changes, run the built-in verification command:
 
@@ -21,6 +22,10 @@ catch-all `location /` block:
 
 ```nginx
 location /.well-known/mcp.json {
+    try_files $uri /index.php?$args;
+}
+
+location /.well-known/agent-card.json {
     try_files $uri /index.php?$args;
 }
 ```
@@ -44,6 +49,7 @@ rewrite rules:
 ```apache
 RewriteEngine On
 RewriteRule ^\.well-known/mcp\.json$ /index.php [L,QSA]
+RewriteRule ^\.well-known/agent-card\.json$ /index.php [L,QSA]
 ```
 
 Full snippet: `view/frontend/templates/install/webserver/apache-snippet.conf`
@@ -68,6 +74,8 @@ web:
       root: "pub"
       rules:
         "^/mcp\\.json$":
+          passthru: "/index.php"
+        "^/agent-card\\.json$":
           passthru: "/index.php"
       allow: false
       scripts: false

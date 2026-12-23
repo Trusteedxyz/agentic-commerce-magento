@@ -32,7 +32,7 @@ class Issue extends Action implements HttpPostActionInterface
     private const ENDPOINT_PATH = '/v1/embed/magento/issue-token';
     private const TIMEOUT_SECONDS = 10;
 
-    // Reuse the connector wizard values so Paco never sees a duplicate config UI.
+    // Reuse the connector wizard values so the merchant never sees a duplicate config UI.
     private const CONFIG_API_BASE = 'trusteed_general/general/api_base_url';
     private const CONFIG_MERCHANT_ID = 'trusteed_general/general/merchant_id';
     private const CONFIG_CONNECTION_ID = 'trusteed_general/general/connection_id';

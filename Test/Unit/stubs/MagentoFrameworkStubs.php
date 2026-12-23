@@ -694,3 +694,15 @@ namespace {
     }
 }
 
+namespace Magento\Framework\Lock {
+    if (!\interface_exists(LockManagerInterface::class)) {
+        interface LockManagerInterface
+        {
+            public function isLocked(string $name): bool;
+
+            public function lock(string $name, int $timeout = -1): bool;
+
+            public function unlock(string $name): bool;
+        }
+    }
+}

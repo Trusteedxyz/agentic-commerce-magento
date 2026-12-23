@@ -122,7 +122,7 @@ class AgentTokenVerifier
         if (($payload['aud'] ?? '') !== self::EXPECTED_AUD) {
             return $this->result('invalid', $did, 0.0, 'wrong_aud');
         }
-        // SEC-238: merchantId es OBLIGATORIO (schema canónico; PrestaShop/Odoo rechazan su ausencia).
+        // merchantId es OBLIGATORIO (schema canónico; PrestaShop/Odoo rechazan su ausencia).
         if (!isset($payload['merchantId']) || $payload['merchantId'] !== $merchantId) {
             return $this->result('invalid', $did, 0.0, 'merchant_id_mismatch');
         }

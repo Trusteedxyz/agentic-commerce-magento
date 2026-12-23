@@ -27,8 +27,7 @@ use Magento\Integration\Model\Oauth\TokenFactory;
  * «The consumer isn't authorized», que parece un fallo de permisos.
  * Es un ajuste GLOBAL de Magento (afecta a todas las integraciones de la tienda): hace falta porque el
  * conector manda `Authorization: Bearer <token de integración>`; evitarlo exigiría firmar cada petición
- * con OAuth 1.0a (cuatro credenciales y reescribir el cliente REST). Ver
- * wiki/protocol-notes/magento-acl-minimo-y-bearer-2026-12-07.md.
+ * con OAuth 1.0a (cuatro credenciales y reescribir el cliente REST).
  */
 class IntegrationTokenProvisioner
 {

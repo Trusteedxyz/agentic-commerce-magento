@@ -1,6 +1,6 @@
 # Manual de Referencia — Trusteed Agentic Commerce para Magento 2
 
-Versión 1.3.24 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
+Versión 1.3.25 · Referencia Técnica para Desarrolladores e Integradores de Sistemas
 
 ---
 
@@ -251,6 +251,7 @@ Para conceder a un rol personalizado acceso a las páginas de Trusteed, añada
 | `/nlweb/wellknown/mcpmanifest` | `Controller/Wellknown/McpManifest`                        | Devuelve el JSON del manifiesto MCP                |
 | `/trusteed/webmcp/checkout`    | `Controller/Webmcp/Checkout`                              | Backend de las herramientas de checkout WebMCP     |
 | `/.well-known/ucp`             | `Controller/Wellknown/UcpProfile` (vía `WellKnownRouter`) | Perfil UCP de la tienda, en caché 5 min            |
+| `/.well-known/agent-card.json` | `Controller/Wellknown/AgentCard` (vía `WellKnownRouter`)  | Agent card de la tienda, en caché 5 min            |
 
 `/.well-known/mcp.json` es la URL canónica del manifiesto y la que usan los agentes. **No**
 se llega a ella a través del `frontName` `nlweb`: la resuelve `Router/WellKnownRouter.php`,
@@ -542,6 +543,7 @@ requieren HTTPS y son validadas por `ApiBaseUrlValidator` (guardia SSRF).
 | `GET`  | `/v1/rules/snapshot/<merchantId>`                         | Por fallo de caché de solicitud                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
 | `POST` | `/v1/agent-events/nonce-consume`                          | Tras la verificación del token                                                                                               | `X-Trusteed-Signature` (HMAC)                            | 5 s     |
 | `GET`  | `/.well-known/jwks.json`                                  | Verificación de la firma del snapshot                                                                                        | ninguna (claves públicas)                                | 5 s     |
+| `GET`  | `/.well-known/agent-card.json?store=<merchantId>`         | Agent card, solo con la caché del servidor vacía (válida 300 s, fallo 60 s)                                                  | ninguna                                                  | 5 s     |
 | `POST` | `/api/v1/webhook/magento/<connectionId>`                  | Entrega de la bandeja de salida                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 10 s    |
 | `POST` | `/api/v1/internal/magento/lag-heartbeat`                  | Cada minuto (cron de monitor de latencia)                                                                                    | `X-Internal-Auth` (HMAC)                                 | 10 s    |
 | `POST` | `/api/v1/internal/magento/event`                          | Parche de datos del evento de instalación                                                                                    | `X-Internal-Auth` (HMAC)                                 | 10 s    |
@@ -550,7 +552,7 @@ requieren HTTPS y son validadas por `ApiBaseUrlValidator` (guardia SSRF).
 | `POST` | `/api/v1/auth/introspect`                                 | Introspección de token del asistente                                                                                         | token bearer bajo prueba                                 | 5 s     |
 | `POST` | `/platform/magento/validate-connect-token`                | Conexión del Asistente de Configuración                                                                                      | token de conexión                                        | 5 s     |
 | `GET`  | `/api/v1/trust/overview?merchantId=<id>`                  | Render de la pestaña de salud                                                                                                | `X-Trusteed-Signature` (HMAC)                            | 6 s     |
-| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido (el observador existe pero no está registrado en events.xml: esta llamada no se hace en 1.3.24) | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
+| `POST` | `/api/v1/coupon-attempts-failed`                          | Observador de cupón inválido (el observador existe pero no está registrado en events.xml: esta llamada no se hace en 1.3.25) | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
 | `POST` | `/api/v1/checkout-failures`                               | Observador de pago fallido                                                                                                   | `X-Trusteed-Signature` (HMAC)                            | 1,5 s   |
 | `GET`  | `/api/v1/checkout-failures/count`                         | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
 | `GET`  | `/api/v1/agents/<agentIdHash>/cross-merchant-abuse-check` | Señales de historial del agente                                                                                              | `X-Trusteed-Signature` (HMAC)                            | 3 s     |
@@ -558,6 +560,8 @@ requieren HTTPS y son validadas por `ApiBaseUrlValidator` (guardia SSRF).
 | `GET`  | `/api/v1/health`                                          | Sonda de alcance de `ApiBaseUrlValidator`                                                                                    | ninguna                                                  | 5 s     |
 | `POST` | `/v1/embed/magento/issue-token`                           | Emisión de token del SPA de administración                                                                                   | `X-Embed-Magento-Secret` (secreto de embed por conexión) | 10 s    |
 | `POST` | `/v1/embed/support/report`                                | «Enviar diagnóstico» del administrador                                                                                       | `Authorization: Bearer` (token de integración)           | 10 s    |
+
+**La agent card y su bloqueo.** Mientras una petición rellena la caché de la agent card mantiene un bloqueo (espera como máximo 2 segundos); la petición que no lo consigue y no encuentra nada en caché responde `404` con `Cache-Control: no-store` y no llama a la API. El nombre del bloqueo cambia cada minuto, de modo que un bloqueo que deje un proceso muerto de forma abrupta (con `lock/provider=cache` Magento puede conservarlo hasta 7200 segundos) solo puede retener a la tienda durante el minuto al que pertenece. Por eso, en el cambio de minuto dos peticiones pueden llamar a la API a la vez; si una falla, no sustituye una ficha válida que haya guardado la otra.
 
 **Los timeouts no son uniformes** — cambian según quién llama, tal como se lista arriba:
 `EnforcementClient` y `ApiBaseUrlValidator` usan 5 s, `Manifest\Builder` 5 s
