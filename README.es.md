@@ -93,9 +93,9 @@ Las guías de abajo se escribieron para la 1.2; algunos nombres de menú difiere
 
 ## Instalación
 
-### Vía Composer (desde GitHub, aún no publicado en Packagist)
+### Vía Composer (desde GitHub)
 
-Este paquete **todavía no está publicado en Packagist**, así que Composer no puede resolverlo solo por el nombre. Primero añade el repositorio al `composer.json` de tu proyecto Magento:
+Añade el repositorio al `composer.json` de tu proyecto Magento para que Composer instale el paquete directamente desde GitHub:
 
 ```json
 {
@@ -209,6 +209,10 @@ Esta pestaña dentro de **Trust** responde a una pregunta: cuando un agente de c
 Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con el motivo. Nunca se descarta en silencio ni cuenta como aprobada. Algunas comprobaciones necesitan tu tienda conectada, pedidos entregados o una compra de agente ya hecha; la página lo dice en lugar de dejar un hueco. El análisis externo se solicita una vez al día y cada resultado muestra su fecha. El detalle de cada comprobación está en la [Guía de usuario](docs/USER_GUIDE_ES.md).
 
 ## Registro de cambios
+
+### 1.3.26
+
+- Solo empaquetado: el archivo de Composer ya no incluye las pruebas ni la configuración de CI. Sin cambios de código ni de base de datos.
 
 ### 1.3.25
 

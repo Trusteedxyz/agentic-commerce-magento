@@ -4,6 +4,13 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
+## [1.3.26] - 2026-12-31
+
+### Changed
+- Packaging: the Composer archive no longer includes the tests (`Test/`) or the CI configuration (`.github/`). Both stay in the repository.
+- Installation instructions for Composer no longer say anything about the package registry; installing from the GitHub repository works as before.
+- No change to the module's code or database: `setup:upgrade` is not needed coming from 1.3.25.
+
 ## [1.3.25] - 2026-12-23
 
 ### Added

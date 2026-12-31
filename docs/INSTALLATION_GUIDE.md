@@ -72,8 +72,7 @@ composer config http-basic.repo.magento.com <PUBLIC_KEY> <PRIVATE_KEY>
 
 ### 3.2 Require the package
 
-This package is **not published on Packagist yet**, so Composer must be pointed at the
-GitHub repository first. Add the following to the `composer.json` of your Magento
+Composer installs this package straight from its GitHub repository. Add the following to the `composer.json` of your Magento
 project, merging it with any `repositories` entries you already have:
 
 ```json
@@ -87,7 +86,7 @@ project, merging it with any `repositories` entries you already have:
 }
 ```
 
-Only then will the `require` resolve:
+With that entry the `require` resolves:
 
 ```bash
 composer require trusteed/agentic-commerce-magento:^1.2

@@ -93,9 +93,9 @@ Die folgenden Anleitungen wurden für 1.2 geschrieben; einige Menünamen weichen
 
 ## Installation
 
-### Über Composer (von GitHub, noch kein Packagist-Eintrag)
+### Über Composer (von GitHub)
 
-Dieses Paket ist **noch nicht auf Packagist veröffentlicht**, Composer kann es daher nicht allein über den Namen auflösen. Fügen Sie zuerst das Repository zur `composer.json` Ihres Magento-Projekts hinzu:
+Fügen Sie das Repository zur `composer.json` Ihres Magento-Projekts hinzu, damit Composer das Paket direkt von GitHub installiert:
 
 ```json
 {
@@ -209,6 +209,10 @@ Dieser Tab in **Trust** beantwortet eine Frage: Bekommt ein KI-Einkaufsagent, de
 Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründung angezeigt. Sie wird nie stillschweigend weggelassen und nie als bestanden gezählt. Einige Prüfungen setzen einen verbundenen Shop, gelieferte Bestellungen oder einen bereits erfolgten Agentenkauf voraus; die Seite sagt das, statt eine Lücke zu lassen. Die externe Analyse wird einmal täglich angefordert, und jedes Ergebnis zeigt sein Datum. Die Details jeder Prüfung stehen im [Benutzerhandbuch](docs/USER_GUIDE.md).
 
 ## Änderungsprotokoll
+
+### 1.3.26
+
+- Nur Paketierung: Das Composer-Archiv enthält die Tests und die CI-Konfiguration nicht mehr. Keine Änderung an Code oder Datenbank.
 
 ### 1.3.25
 

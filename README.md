@@ -95,9 +95,9 @@ The guides below were written for 1.2; some menu names differ.
 
 ## Installation
 
-### Via Composer (from GitHub, no Packagist listing yet)
+### Via Composer (from GitHub)
 
-This package is **not published on Packagist yet**, so Composer cannot resolve it by name alone. First add the repository to the `composer.json` of your Magento project:
+Add the repository to the `composer.json` of your Magento project, so Composer installs the package straight from GitHub:
 
 ```json
 {
@@ -219,6 +219,10 @@ The report's central claim is accurate: our OAuth dynamic client registration en
 Investigating the report surfaced something it did not flag: an OAuth scope (`mcp:admin`) was published across our discovery documents and offered on the consent screen, but no code enforced it — a token holding it carried the exact same privileges as `mcp:read`. That scope has been retired platform-wide. The fix lives in our private API and dashboard, not in this module, but we record the credit here as agreed with the reporter.
 
 ## Changelog
+
+### 1.3.26
+
+- Packaging only: the Composer archive no longer includes the tests or the CI configuration. No code or database change.
 
 ### 1.3.25
 

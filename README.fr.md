@@ -93,9 +93,9 @@ Les guides ci-dessous ont été écrits pour la 1.2 ; certains noms de menu diff
 
 ## Installation
 
-### Via Composer (depuis GitHub, pas encore référencé sur Packagist)
+### Via Composer (depuis GitHub)
 
-Ce paquet **n'est pas encore publié sur Packagist** : Composer ne peut donc pas le résoudre par son seul nom. Ajoutez d'abord le dépôt au `composer.json` de votre projet Magento :
+Ajoutez le dépôt au `composer.json` de votre projet Magento pour que Composer installe le paquet directement depuis GitHub :
 
 ```json
 {
@@ -209,6 +209,10 @@ Cet onglet de **Trust** répond à une question : lorsqu'un agent d'achat IA vis
 Un contrôle qui n'a pas pu s'exécuter est signalé comme **non vérifié**, avec la raison. Il n'est jamais écarté en silence ni compté comme réussi. Certains contrôles nécessitent votre boutique connectée, des commandes livrées ou un achat d'agent déjà effectué ; la page l'indique au lieu de laisser un vide. L'analyse externe est demandée une fois par jour, et chaque résultat affiche sa date. Le détail de chaque contrôle figure dans le [Guide utilisateur](docs/USER_GUIDE.md).
 
 ## Journal des modifications
+
+### 1.3.26
+
+- Empaquetage uniquement : l'archive Composer n'inclut plus les tests ni la configuration CI. Aucun changement de code ni de base de données.
 
 ### 1.3.25
 

@@ -5,3 +5,7 @@ docs/test-fixtures.md export-ignore
 bin/check-public-text.sh export-ignore
 .public-text-allow export-ignore
 .phpunit.result.cache export-ignore
+
+# Not needed by the package that Composer downloads from GitHub.
+/Test export-ignore
+/.github export-ignore

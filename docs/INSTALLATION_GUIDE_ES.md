@@ -74,8 +74,7 @@ composer config http-basic.repo.magento.com <CLAVE_PUBLICA> <CLAVE_PRIVADA>
 
 ### 3.2 Requerir el paquete
 
-Este paquete **todavía no está publicado en Packagist**, así que primero hay que
-indicarle a Composer dónde encontrarlo. Añada lo siguiente al `composer.json` de su
+Composer instala este paquete directamente desde su repositorio de GitHub. Añada lo siguiente al `composer.json` de su
 proyecto Magento, fusionándolo con las entradas `repositories` que ya tuviera:
 
 ```json
@@ -89,7 +88,7 @@ proyecto Magento, fusionándolo con las entradas `repositories` que ya tuviera:
 }
 ```
 
-Solo entonces se resolverá el `require`:
+Con esa entrada el `require` se resuelve:
 
 ```bash
 composer require trusteed/agentic-commerce-magento:^1.2
