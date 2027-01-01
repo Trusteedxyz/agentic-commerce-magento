@@ -130,6 +130,8 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
+**Löschen Sie vor dem Deployment im Magento-Stammverzeichnis die veröffentlichten Dateien des Moduls**: `find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`. Magento überschreibt eine bereits veröffentlichte Datei nicht, auch nicht mit `-f`.
+
 Führen Sie nach dem Update `bin/magento setup:upgrade && bin/magento setup:di:compile` und danach `bin/magento cache:flush` aus. Im Produktionsmodus führen Sie vor `cache:flush` zusätzlich `bin/magento setup:static-content:deploy -f` aus; ohne das bleibt das alte Bridge-Skript (0.2.0, das Bestellungen ohne Bestätigung des Käufers aufgeben konnte) in `pub/static`. Im Entwicklermodus löschen Sie vorher `generated/code/Trusteed/AgenticCommerce` (der generierte Interceptor des Routers hat sich geändert).
 
 Haben Sie „Enable WebMCP Bridge“ in einer früheren Version aktiviert (damals wirkungslos), beginnt die Bridge nach diesem Update zu arbeiten: Prüfen Sie die Einstellung.
@@ -209,6 +211,14 @@ Dieser Tab in **Trust** beantwortet eine Frage: Bekommt ein KI-Einkaufsagent, de
 Eine Prüfung, die nicht laufen konnte, wird als **nicht geprüft** mit Begründung angezeigt. Sie wird nie stillschweigend weggelassen und nie als bestanden gezählt. Einige Prüfungen setzen einen verbundenen Shop, gelieferte Bestellungen oder einen bereits erfolgten Agentenkauf voraus; die Seite sagt das, statt eine Lücke zu lassen. Die externe Analyse wird einmal täglich angefordert, und jedes Ergebnis zeigt sein Datum. Die Details jeder Prüfung stehen im [Benutzerhandbuch](docs/USER_GUIDE.md).
 
 ## Änderungsprotokoll
+
+### 1.3.27
+
+- **Sicherheit: Prüfen Sie Ihren Shop, wenn Sie von 1.3.23 oder älter** mit `setup:upgrade --keep-generated` oder nur mit `setup:static-content:deploy -f` aktualisiert haben: Er liefert möglicherweise noch die alte WebMCP-Bridge aus, die Bestellungen ohne Bestätigung des Käufers aufgeben konnte (nur bei eingeschaltetem „Enable WebMCP Bridge“). Führen Sie nach dem Update im Magento-Stammverzeichnis `find pub/static -name webmcp-bridge.min.js -exec sha256sum {} +` aus; beginnt eine Zeile **nicht** mit `78a6601200a9`, ist es ein altes Skript: Löschen Sie die veröffentlichten Dateien des Moduls, führen Sie das Deployment aus und leeren Sie den Cache (Befehle unten).
+- Das Modul-Panel legt in der Administrationsseite keine globalen JavaScript-Variablen mehr an; diese konnten mit anderen Skripten kollidieren und das Panel leer lassen.
+- Behoben: das Modul-Panel und die WebMCP-Skripte im Shop, die frühere Versionen in veraltetem Stand ausgeliefert haben. Die Zähler sagen, dass Käufe eine Freigabe brauchten; das Löschen gespeicherter Zugangsdaten eines Zahlungsanbieters fragt nach; die WebMCP-Checkout-Tools (standardmäßig aus) werden jetzt unabhängig von der Ladereihenfolge der Skripte registriert.
+- Neu: Spalte „Angegebener Name“ für Agenten in den Verkäufen und bei eingeladenen Agenten (Angabe des Agenten, von Trusteed nicht geprüft).
+- **Nach dem Update im Magento-Stammverzeichnis die veröffentlichten Dateien des Moduls löschen (`find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`), im Produktionsmodus `bin/magento setup:static-content:deploy -f` und danach `bin/magento cache:flush` ausführen**; das Deployment allein überschreibt sie nicht und das alte JavaScript wird weiter ausgeliefert. Keine Datenbankänderung.
 
 ### 1.3.26
 

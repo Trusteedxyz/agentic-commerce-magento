@@ -130,6 +130,8 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
+**Antes de desplegar, desde la raíz de Magento, borra los ficheros publicados del módulo**: `find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`. Magento no sobrescribe un fichero ya publicado, ni con `-f`.
+
 Tras actualizar, ejecuta `bin/magento setup:upgrade && bin/magento setup:di:compile` y después `bin/magento cache:flush`. En modo producción ejecuta también `bin/magento setup:static-content:deploy -f` antes de `cache:flush`; sin él, el script puente antiguo (0.2.0, que podía hacer pedidos sin confirmación del comprador) sigue en `pub/static`. En modo developer, borra antes `generated/code/Trusteed/AgenticCommerce` (el interceptor generado del router cambió).
 
 Si habías activado «Enable WebMCP Bridge» en una versión anterior (cuando no hacía nada), el puente empieza a funcionar tras esta actualización: revisa el ajuste.
@@ -209,6 +211,14 @@ Esta pestaña dentro de **Trust** responde a una pregunta: cuando un agente de c
 Una comprobación que no pudo ejecutarse se muestra como **no comprobada**, con el motivo. Nunca se descarta en silencio ni cuenta como aprobada. Algunas comprobaciones necesitan tu tienda conectada, pedidos entregados o una compra de agente ya hecha; la página lo dice en lugar de dejar un hueco. El análisis externo se solicita una vez al día y cada resultado muestra su fecha. El detalle de cada comprobación está en la [Guía de usuario](docs/USER_GUIDE_ES.md).
 
 ## Registro de cambios
+
+### 1.3.27
+
+- **Seguridad: revisa tu tienda si actualizaste desde la 1.3.23 o anterior** con `setup:upgrade --keep-generated` o solo con `setup:static-content:deploy -f`: puede seguir sirviendo el puente WebMCP antiguo, que podía crear pedidos sin confirmación del comprador (solo con «Enable WebMCP Bridge» activado). Tras actualizar, desde la raíz de Magento ejecuta `find pub/static -name webmcp-bridge.min.js -exec sha256sum {} +`; si alguna línea **no** empieza por `78a6601200a9`, es un script antiguo: borra los ficheros publicados del módulo, despliega y vacía la caché (comandos más abajo).
+- El panel del módulo ya no crea variables globales de JavaScript en la página de administración, donde podían chocar con otros scripts y dejar el panel en blanco.
+- Corregido: el panel del módulo y los scripts WebMCP del escaparate, que las versiones anteriores publicaron atrasados. Los contadores dicen que las compras «necesitaron aprobación»; borrar las credenciales de pago guardadas pide confirmación; las herramientas WebMCP de pago (apagadas de serie) se registran ahora bien.
+- Añadido: columna «Nombre declarado» de los agentes en «Mis ventas» y en agentes invitados (lo dice el propio agente; Trusteed no lo ha verificado).
+- **Tras actualizar, desde la raíz de Magento, borra los ficheros publicados del módulo (`find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`), en modo producción ejecuta `bin/magento setup:static-content:deploy -f` y después `bin/magento cache:flush`**; el despliegue por sí solo no los sobrescribe y se sigue sirviendo el JavaScript viejo. Sin cambios de base de datos.
 
 ### 1.3.26
 

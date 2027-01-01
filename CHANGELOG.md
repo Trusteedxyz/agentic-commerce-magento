@@ -4,6 +4,36 @@ All notable changes to the Trusteed Agentic Commerce module for Magento 2 are do
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Dates are those of the GitHub release; where a version has no release (1.3.5), the date of its tag is used and says so.
 
+## [1.3.27] - 2027-01-01
+
+Fixes the module's JavaScript, which earlier releases shipped out of date.
+
+**After updating, from the Magento root, delete the module's published files, then deploy (in production mode) and flush the cache. `setup:static-content:deploy -f` alone does not overwrite files already published, so your store would keep serving the old JavaScript.**
+
+```bash
+find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +
+bin/magento setup:static-content:deploy -f
+bin/magento cache:flush
+```
+
+### Security
+
+- **Check your store if you updated from 1.3.23 or earlier.** If you updated with `setup:upgrade --keep-generated`, or only ran `setup:static-content:deploy -f`, your store may still serve the old WebMCP bridge, which could place orders without buyer confirmation. It only runs when "Enable WebMCP Bridge" is on.
+- After updating to 1.3.27, from the Magento root run `find pub/static -name webmcp-bridge.min.js -exec sha256sum {} +`. If any line does **not** start with `78a6601200a9`, it is an old script: replace it with the three commands above.
+
+### Fixed
+
+- The module panel no longer creates global JavaScript variables in the admin page, where they could clash with other scripts and leave the panel blank.
+- The module panel is rebuilt: counters say purchases "needed approval" instead of suggesting they are still waiting; "Disconnect" on a payment method is now "Delete saved credentials" and asks for confirmation; the impact view of your rules says that a rule in observation only counts if no earlier rule blocked the purchase.
+- WebMCP checkout tools (off by default): they now wait up to 5 seconds for the WebMCP host and register with their names whatever the script load order; if no host appears, the browser console says so. `complete_checkout` still does not place the order.
+
+### Added
+
+- "My sales" and the invited agents list show a "Declared name" column: what the agent says it is called. Trusteed has not verified it.
+- The browser tools also pass the abort signal inside each tool, as the newer WebMCP draft expects.
+
+No database change: `setup:upgrade` is not needed coming from 1.3.25 or 1.3.26.
+
 ## [1.3.26] - 2026-12-31
 
 ### Changed

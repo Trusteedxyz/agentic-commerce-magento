@@ -132,6 +132,8 @@ bin/magento setup:di:compile
 bin/magento cache:flush
 ```
 
+**Before deploying, from the Magento root, delete the module's published files**: `find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`. Magento does not overwrite a file that is already published, even with `-f`.
+
 After updating run `bin/magento setup:upgrade && bin/magento setup:di:compile`, then `bin/magento cache:flush`. In production mode also run `bin/magento setup:static-content:deploy -f` before `cache:flush`; without it the old bridge script (0.2.0, which could place orders without buyer confirmation) stays in `pub/static`. In developer mode, also delete `generated/code/Trusteed/AgenticCommerce` first (the generated interceptor of the router changed).
 
 If you had switched "Enable WebMCP Bridge" on in an earlier version (when it did nothing), the bridge starts working after this update: check the setting.
@@ -219,6 +221,14 @@ The report's central claim is accurate: our OAuth dynamic client registration en
 Investigating the report surfaced something it did not flag: an OAuth scope (`mcp:admin`) was published across our discovery documents and offered on the consent screen, but no code enforced it — a token holding it carried the exact same privileges as `mcp:read`. That scope has been retired platform-wide. The fix lives in our private API and dashboard, not in this module, but we record the credit here as agreed with the reporter.
 
 ## Changelog
+
+### 1.3.27
+
+- **Security: check your store if you updated from 1.3.23 or earlier** with `setup:upgrade --keep-generated` or only `setup:static-content:deploy -f`: it may still serve the old WebMCP bridge, which could place orders without buyer confirmation (only with "Enable WebMCP Bridge" on). After updating, from the Magento root run `find pub/static -name webmcp-bridge.min.js -exec sha256sum {} +`; if any line does **not** start with `78a6601200a9`, it is an old script: delete the module's published files, deploy and flush the cache (commands below).
+- The module panel no longer creates global JavaScript variables in the admin page, where they could clash with other scripts and leave the panel blank.
+- Fixed: the module panel and the storefront WebMCP scripts, which earlier releases shipped out of date. Counters say purchases "needed approval"; deleting saved payment credentials asks for confirmation; the WebMCP checkout tools (off by default) now register whatever the script load order.
+- Added: a "Declared name" column for agents in My sales and invited agents (what the agent says; not verified by Trusteed).
+- **After updating, from the Magento root, delete the module's published files (`find pub/static var/view_preprocessed -type d -name Trusteed_AgenticCommerce -prune -exec rm -rf {} +`), then in production mode run `bin/magento setup:static-content:deploy -f`, and `bin/magento cache:flush`**; the deploy alone does not overwrite them and the old JavaScript keeps being served. No database change.
 
 ### 1.3.26
 
